@@ -1,0 +1,33 @@
+// Self-hosted fonts (latin subset) so the first paint does not wait for
+// fonts.googleapis.com / fonts.gstatic.com. Files live in resources/fonts.
+@font-face {
+    font-family: 'Fraunces';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('../fonts/fraunces-latin.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Fraunces';
+    font-style: italic;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('../fonts/fraunces-italic-latin.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Heebo';
+    font-style: normal;
+    font-weight: 300 700;
+    font-display: swap;
+    src: url('../fonts/heebo-latin.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Pacifico';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/pacifico-latin.woff2') format('woff2');
+}

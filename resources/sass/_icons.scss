@@ -1,0 +1,63 @@
+// Bootstrap Icons — subset lokal (hanya ikon yang dipakai situs).
+// Sumber: bootstrap-icons v1.11.3, MIT License.
+@font-face {
+    font-family: 'bootstrap-icons';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/bootstrap-icons-subset.woff2') format('woff2');
+}
+
+.bi::before,
+[class^='bi-']::before,
+[class*=' bi-']::before {
+    display: inline-block;
+    font-family: 'bootstrap-icons' !important;
+    font-style: normal;
+    font-weight: 400 !important;
+    font-variant: normal;
+    line-height: 1;
+    text-transform: none;
+    vertical-align: -0.125em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.bi-arrow-right::before { content: "\f138"; }
+.bi-arrow-up::before { content: "\f148"; }
+.bi-arrow-up-right::before { content: "\f144"; }
+.bi-bag::before { content: "\f179"; }
+.bi-basket::before { content: "\f180"; }
+.bi-bell::before { content: "\f18a"; }
+.bi-calendar2-check::before { content: "\f1f8"; }
+.bi-cash-coin::before { content: "\f632"; }
+.bi-chat-left-text::before { content: "\f252"; }
+.bi-chat-quote::before { content: "\f255"; }
+.bi-check-circle::before { content: "\f26b"; }
+.bi-check-circle-fill::before { content: "\f26a"; }
+.bi-check-lg::before { content: "\f633"; }
+.bi-clock::before { content: "\f293"; }
+.bi-collection::before { content: "\f2cc"; }
+.bi-egg-fried::before { content: "\f312"; }
+.bi-envelope::before { content: "\f32f"; }
+.bi-facebook::before { content: "\f344"; }
+.bi-fire::before { content: "\f7f6"; }
+.bi-geo-alt::before { content: "\f3e8"; }
+.bi-google::before { content: "\f3f0"; }
+.bi-grid::before { content: "\f3fc"; }
+.bi-grid-1x2::before { content: "\f3f4"; }
+.bi-info-circle::before { content: "\f431"; }
+.bi-instagram::before { content: "\f437"; }
+.bi-plus-lg::before { content: "\f64d"; }
+.bi-qr-code::before { content: "\f6ae"; }
+.bi-qr-code-scan::before { content: "\f6ad"; }
+.bi-receipt::before { content: "\f50f"; }
+.bi-shield-lock::before { content: "\f538"; }
+.bi-shop::before { content: "\f543"; }
+.bi-shop-window::before { content: "\f542"; }
+.bi-star-fill::before { content: "\f586"; }
+.bi-telephone::before { content: "\f5c1"; }
+.bi-tiktok::before { content: "\f6cc"; }
+.bi-trash3::before { content: "\f78b"; }
+.bi-whatsapp::before { content: "\f618"; }
+.bi-x-circle::before { content: "\f623"; }

@@ -1,0 +1,67 @@
+<?php
+
+namespace Tests\Feature;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+class PageRoutesTest extends TestCase
+{
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function pageProvider(): array
+    {
+        return [
+            'home' => ['/'],
+            'about' => ['/about'],
+            'service' => ['/service'],
+            'menu' => ['/menu'],
+            'cart' => ['/cart'],
+            'checkout' => ['/checkout'],
+            'status' => ['/status'],
+            'booking' => ['/booking'],
+            'contact' => ['/contact'],
+            'team' => ['/team'],
+            'testimonial' => ['/testimonial'],
+            'login' => ['/login'],
+        ];
+    }
+
+    #[DataProvider('pageProvider')]
+    public function test_pages_are_rendered(string $uri): void
+    {
+        $this->get($uri)->assertOk();
+    }
+
+    public function test_register_redirects_to_staff_login(): void
+    {
+        $this->get('/register')->assertRedirect('/login');
+    }
+
+    public function test_staff_login_page_uses_new_design(): void
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('Masuk ke portal')
+            ->assertSee('Khusus staf')
+            ->assertDontSee('Your Email');
+    }
+
+    public function test_menu_detail_is_rendered(): void
+    {
+        $this->get('/menu/spaghetti-carbonara')
+            ->assertOk()
+            ->assertSee('Spaghetti Carbonara');
+    }
+
+    public function test_unknown_menu_item_returns_not_found(): void
+    {
+        $this->get('/menu/unknown-item')->assertNotFound();
+    }
+
+    public function test_pages_do_not_link_to_static_html_files(): void
+    {
+        $this->get('/')->assertDontSee('.html"', false);
+    }
+}
