@@ -7,6 +7,8 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TableController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Middleware\EnsureAdminRole;
+use App\Models\Category;
+use App\Models\Menu;
 use App\Support\DemoOrder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -22,8 +24,16 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', function () {
+    $featured = Menu::query()
+        ->with('category')
+        ->where('is_available', true)
+        ->where('is_featured', true)
+        ->latest()
+        ->take(4)
+        ->get();
+
     return view('pages.home', [
-        'featured' => collect(config('menu.items'))->where('featured', true)->values(),
+        'featured' => $featured,
         'quotes' => collect(config('testimonials.quotes'))->take(3),
     ]);
 })->name('home');
@@ -34,27 +44,59 @@ Route::get('/about', fn () => view('pages.about', [
 
 Route::view('/service', 'pages.service')->name('service');
 
-Route::get('/menu', function () {
+Route::get('/menu', function (Request $request) {
+    $categories = Category::query()
+        ->where('is_active', true)
+        ->orderBy('sort_order')
+        ->get();
+
+    $allItems = Menu::query()
+        ->where('is_available', true)
+        ->with('category')
+        ->orderBy('sort_order')
+        ->get();
+
+    $activeCategory = $request->query('category');
+    $activeCategory = is_string($activeCategory) ? $activeCategory : null;
+
+    $categoryCounts = $allItems->countBy(
+        fn (Menu $menu) => $menu->category?->slug
+    );
+
+    $items = $activeCategory === null
+        ? $allItems
+        : $allItems
+            ->filter(fn (Menu $menu) => $menu->category?->slug === $activeCategory)
+            ->values();
+
     return view('pages.menu', [
-        'categories' => config('menu.categories'),
-        'items' => collect(config('menu.items')),
+        'categories' => $categories,
+        'items' => $items,
+        'activeCategory' => $activeCategory,
+        'categoryCounts' => $categoryCounts,
     ]);
 })->name('menu');
 
 Route::get('/menu/{slug}', function (string $slug) {
-    $items = collect(config('menu.items'));
-    $item = $items->firstWhere('slug', $slug);
+    $item = Menu::query()
+        ->with('category')
+        ->where('slug', $slug)
+        ->where('is_available', true)
+        ->firstOrFail();
 
-    abort_unless($item, 404);
+    $related = Menu::query()
+        ->with('category')
+        ->where('category_id', $item->category_id)
+        ->where('slug', '!=', $slug)
+        ->where('is_available', true)
+        ->orderBy('sort_order')
+        ->take(3)
+        ->get();
 
     return view('pages.menu-show', [
         'item' => $item,
-        'category' => config('menu.categories.'.$item['category']),
-        'related' => $items
-            ->where('slug', '!=', $slug)
-            ->sortByDesc(fn (array $other) => $other['category'] === $item['category'])
-            ->take(3)
-            ->values(),
+        'category' => $item->category,
+        'related' => $related,
     ]);
 })->name('menu.show');
 

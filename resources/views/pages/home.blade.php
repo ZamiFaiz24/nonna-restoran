@@ -3,6 +3,24 @@
 @section('title', 'Trattoria Italia Modern')
 @section('body-class', 'page-home')
 
+@php
+    $menuImage = function (?string $path, bool $card = true): string {
+        if (! $path) {
+            return asset($card ? 'img/card-pizza-margherita.webp' : 'img/pizza-margherita.webp');
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+
+        if (str_contains($path, '/')) {
+            return asset('storage/'.preg_replace('#^public/#', '', $path));
+        }
+
+        return asset(($card ? 'img/card-' : 'img/').$path);
+    };
+@endphp
+
 @push('head')
     <link rel="preload" as="image" href="{{ asset('img/pizza-margherita.webp') }}" type="image/webp"
         fetchpriority="high">
@@ -125,11 +143,30 @@
                 </div>
 
                 <div class="row g-4">
-                    @foreach ($featured as $item)
+                    @forelse ($featured as $item)
                         <div class="col-12 col-sm-6 col-lg-3">
-                            @include('partials.dish-card', ['item' => $item, 'showCategory' => true])
+                            <a class="dish-card" href="{{ route('menu.show', $item->slug) }}">
+                                <div class="dish-media">
+                                    <img src="{{ $menuImage($item->image) }}" alt="{{ $item->name }}"
+                                        loading="lazy" decoding="async">
+                                    @if ($item->category)
+                                        <span class="dish-tag">{{ $item->category->name }}</span>
+                                    @endif
+                                </div>
+                                <div class="dish-body">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <h3 class="h6 mb-0 text-ink">{{ $item->name }}</h3>
+                                        <span class="dish-price">Rp {{ number_format($item->price, 0, ',', '.') }}</span>
+                                    </div>
+                                    <p class="text-soft small mb-0">{{ $item->description }}</p>
+                                </div>
+                            </a>
                         </div>
-                    @endforeach
+                    @empty
+                        <div class="col-12">
+                            <p class="text-soft">Belum ada menu unggulan.</p>
+                        </div>
+                    @endforelse
                 </div>
             </div>
         </section>
