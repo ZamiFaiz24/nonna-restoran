@@ -1,6 +1,14 @@
 <?php
 
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\MenuController;
+use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\TableController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Middleware\EnsureAdminRole;
 use App\Support\DemoOrder;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -67,6 +75,27 @@ Route::get('/testimonial', fn () => view('pages.testimonial', [
 Route::view('/login', 'auth.login')->name('login');
 Route::redirect('/register', '/login')->name('register');
 
+Route::post('/logout', function (Request $request) {
+    auth()->logout();
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+
+    return redirect()->route('login');
+})->middleware('auth')->name('logout');
+
 if (app()->environment('local')) {
     Route::view('/styleguide', 'styleguide.index')->name('styleguide');
 }
+
+Route::prefix('admin')
+    ->middleware(['web', 'auth', EnsureAdminRole::class])
+    ->name('admin.')
+    ->group(function () {
+        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+        Route::resource('categories', CategoryController::class)->except(['show']);
+        Route::resource('menus', MenuController::class)->except(['show']);
+        Route::resource('tables', TableController::class)->except(['show']);
+        Route::resource('users', UserController::class)->except(['show']);
+        Route::resource('settings', SettingController::class)->except(['show', 'create']);
+    });
