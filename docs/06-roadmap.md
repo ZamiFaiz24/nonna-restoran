@@ -19,7 +19,7 @@
 | --- | --- | --- |
 | **M0** | Dokumentasi perancangan | 1 sesi |
 | **M1** | Design system + redesign semua halaman publik (statis) | 3–5 hari |
-| **M2** | Database, model, seeder, panel admin Filament | 2–3 hari |
+| **M2** | Database, model, seeder, panel admin manual (Blade + controller) | 2–3 hari |
 | **M3** | Alur order: QR → cart → checkout → kasir → kitchen | 4–6 hari |
 | **M4** | Booking meja end-to-end | 1–2 hari |
 | **M5** | Polish, QA, performa, persiapan demo/deploy | 1–2 hari |
@@ -78,13 +78,13 @@
 **Scope**
 - Migrasi + model + enum + factory + seeder (kategori, menu, meja, user, settings).
 - Database **PostgreSQL 16** sudah aktif (dev `restoran`, test `restoran_test`); tinggal migrasi domain.
-- Filament panel `/admin`: kategori, menu (upload gambar), meja + QR, user, settings, dashboard ringkas.
+- Buat panel admin manual dengan Blade + controller untuk `/admin`: kategori, menu (upload gambar), meja + QR, user, settings, dashboard ringkas.
 - Hubungkan halaman publik (home, menu, detail) ke data DB.
 - `storage:link`, resize gambar.
 
 **Deliverables**
 - Migration, model, seeder, policy dasar.
-- `app/Filament/Admin/*`.
+- `app/Http/Controllers/Admin/*`, `resources/views/admin/*`.
 - Halaman publik memakai data nyata.
 
 **Exit criteria**
@@ -103,13 +103,13 @@
 - Checkout: validasi, perhitungan pajak/service, nomor pesanan, snapshot harga.
 - Halaman status pesanan + endpoint JSON + polling.
 - Panel kasir `/kasir`: konfirmasi, tandai lunas (cash/card/qris), batalkan, selesaikan.
-- Panel Filament `/kitchen`: custom page antrean, mulai, item siap, order siap, polling 5 detik.
+- Halaman `/kitchen` (Blade + controller): papan antrean, mulai, item siap, order siap, polling 5 detik.
 - Policy + transisi status + rate limit.
 
 **Deliverables**
 - Controller publik, service (`CartService`, `OrderCalculator`, `OrderNumberGenerator`).
-- `app/Filament/Kitchen/Pages/KitchenBoard` (custom page + view).
-- Filament kasir resources/actions.
+- `app/Http/Controllers/Kitchen/KitchenBoardController` + `resources/views/kitchen/board.blade.php`.
+- Controller + view kasir (pesanan, pembayaran, booking).
 - Feature test alur order lengkap.
 
 **Exit criteria**
@@ -131,7 +131,7 @@
 
 **Deliverables**
 - `BookingController`, `StoreBookingRequest`, `BookingPolicy`.
-- Filament resource booking (admin & kasir).
+- Controller + view booking (admin & kasir).
 - Feature test booking.
 
 **Exit criteria**
@@ -192,7 +192,7 @@ Sebuah item dianggap selesai jika:
 | Risiko | Pemicu | Mitigasi |
 | --- | --- | --- |
 | Redesign M1 melebar | Terlalu banyak detail visual | Kunci design token & komponen dulu, halaman company dikerjakan terakhir |
-| Filament butuh penyesuaian | Resource kompleks (order actions) | Mulai dari CRUD sederhana, aksi order dibuat bertahap |
+| Panel admin manual butuh penyesuaian | Aksi order/pembayaran kompleks di controller | Mulai dari CRUD sederhana, aksi order dibuat bertahap |
 | Polling tidak stabil | Server lambat / query berat | Query ringan + index + interval 5 detik |
 | Data uang salah | Perhitungan di banyak tempat | Satu `OrderCalculator`, unit test |
 | Scope creep | Ide fitur baru saat coding | Catat ke backlog, jangan dikerjakan |

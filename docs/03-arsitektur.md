@@ -14,23 +14,23 @@
 | Framework | Laravel 12.74 | Sudah terpasang |
 | Database | PostgreSQL 16 | Database dev `restoran`, test `restoran_test`; `pdo_pgsql` aktif |
 | Frontend publik | Blade + Bootstrap 5.3 via Vite 6 | Tanpa Tailwind di halaman publik |
-| Back-office | Filament 4 | Panel admin & kasir |
-| Kitchen display | Filament custom page (Livewire 3) | Full-screen antrean + polling |
+| Back-office | Blade + Bootstrap 5.3 + controller manual | Panel admin & kasir dibangun sendiri |
+| Kitchen display | Blade + JavaScript polling (fetch 5 detik) | Full-screen antrean |
 | QR | `endroid/qr-code` | Generate SVG/PNG server-side |
-| Gambar | Filament FileUpload + `storage:link` | Resize via Filament image editor |
+| Gambar | Upload manual via controller + `storage:link` | Resize/konversi WebP via service |
 | Test | PHPUnit 11 + Laravel Test | Feature test per alur |
 
 ## 2. Modul
 
 | Modul | Tanggung jawab | Lokasi utama |
 | --- | --- | --- |
-| **Catalog** | Kategori, menu, harga, ketersediaan, gambar | `app/Models/{Category,Menu}`, `app/Filament/Resources` |
+| **Catalog** | Kategori, menu, harga, ketersediaan, gambar | `app/Models/{Category,Menu}`, `app/Http/Controllers/Admin` |
 | **TableSession** | Meja, token QR, sesi tamu | `app/Models/RestaurantTable`, middleware, controller |
 | **Ordering** | Cart, checkout, perhitungan biaya, nomor pesanan | `app/Services/{CartService,OrderService,OrderCalculator}`, controller publik |
-| **Payment** | Pencatatan pembayaran (offline, siap gateway) | `app/Models/Payment`, Filament action |
-| **Kitchen** | Antrean & status item | `app/Filament/Kitchen/Pages/KitchenBoard`, `app/Models/OrderItem` |
-| **Booking** | Permintaan & approval booking | `app/Models/Booking`, controller publik, Filament resource |
-| **Staff** | User, role, akses panel | `app/Models/User`, `app/Enums/UserRole`, policies |
+| **Payment** | Pencatatan pembayaran (offline, siap gateway) | `app/Models/Payment`, aksi di controller kasir |
+| **Kitchen** | Antrean & status item | `app/Http/Controllers/Kitchen/KitchenBoardController`, `app/Models/OrderItem` |
+| **Booking** | Permintaan & approval booking | `app/Models/Booking`, controller publik, controller admin/kasir |
+| **Staff** | User, role, akses panel | `app/Models/User`, `app/Enums/UserRole`, middleware `role`, policies |
 | **Shared** | Enum, helper Rupiah, layout, komponen Blade | `app/Enums`, `app/Support`, `resources/views/components` |
 
 ## 3. Struktur Direktori (target)
@@ -44,15 +44,16 @@ app/
 │   ├── PaymentMethod.php       # cash, card, qris, gateway
 │   ├── BookingStatus.php       # pending, confirmed, cancelled, completed, no_show
 │   └── ItemStatus.php          # pending, ready
-├── Filament/
-│   ├── Admin/                  # panel admin
-│   ├── Kasir/                  # panel kasir (order, payment, booking)
-│   └── Kitchen/Pages/KitchenBoard.php  # custom page antrean
 ├── Http/
-│   ├── Controllers/Public/     # HomeController, MenuController, CartController,
+│   ├── Controllers/
+│   │   ├── Admin/              # Dashboard, Category, Menu, Table, User, Setting
+│   │   ├── Kasir/              # Order, Payment, Booking, TableSession
+│   │   ├── Kitchen/            # KitchenBoardController (antrean + aksi)
+│   │   └── Public/             # HomeController, MenuController, CartController,
 │   │                           # CheckoutController, OrderStatusController,
 │   │                           # BookingController, TableController
 │   ├── Middleware/EnsureTableSession.php
+│   ├── Middleware/EnsureUserRole.php
 │   └── Requests/               # StoreOrderRequest, StoreBookingRequest
 ├── Models/                     # Category, Menu, RestaurantTable, Order, OrderItem,
 │                               # Payment, Booking, User, Setting
@@ -68,7 +69,9 @@ resources/views/
 ├── layouts/app.blade.php       # layout publik (redesign)
 ├── components/                 # x-menu-card, x-qty-stepper, x-bottom-nav, x-empty-state
 ├── pages/                      # home, menu, cart, checkout, order-status, booking, ...
-└── filament/kitchen/pages/kitchen-board.blade.php  # view custom page kitchen
+├── admin/                      # layout + halaman panel admin (dashboard, CRUD)
+├── kasir/                      # halaman panel kasir
+└── kitchen/board.blade.php     # papan antrean kitchen
 ```
 
 ## 4. Panel & Otorisasi
@@ -77,26 +80,37 @@ resources/views/
 | --- | --- | --- | --- |
 | Admin | `/admin` | `admin` | Master data, user, pengaturan, dashboard, laporan ringkas |
 | Kasir | `/kasir` | `kasir`, `admin` | Pesanan, pembayaran, booking, status meja |
-| Kitchen | `/kitchen` | `kitchen`, `admin` | Antrean (custom page Filament + polling) |
+| Kitchen | `/kitchen` | `kitchen`, `admin` | Antrean (halaman Blade + polling 5 detik) |
 
 Implementasi:
+- Panel dibangun **manual** dengan Blade + Bootstrap + controller.
 - Satu guard `web`, satu tabel `users`, kolom `role` (enum string).
-- Setiap panel punya `PanelProvider` dengan `->authGuard('web')` dan method `canAccessPanel()` pada `User`:
+- Setiap panel adalah route group dengan prefix, `name`, dan middleware `['auth', 'role:...']`:
 
 ```php
-public function canAccessPanel(Panel $panel): bool
+// routes/web.php
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::resource('menus', MenuController::class);
+    // ...
+});
+```
+
+- Middleware `EnsureUserRole` memeriksa `$user->role` terhadap daftar role yang diizinkan:
+
+```php
+public function handle(Request $request, Closure $next, string ...$roles): Response
 {
-    return match ($panel->getId()) {
-        'admin' => $this->role === UserRole::Admin,
-        'kasir' => in_array($this->role, [UserRole::Admin, UserRole::Kasir]),
-        'kitchen' => in_array($this->role, [UserRole::Admin, UserRole::Kitchen]),
-        default => false,
-    };
+    $user = $request->user();
+
+    abort_unless($user !== null && in_array($user->role, $roles, true), 403);
+
+    return $next($request);
 }
 ```
 
-- Ketiga panel memakai guard & tabel yang sama; Filament menangani login per panel.
-- Customer **tidak** punya akun. Tidak ada `register` publik.
+- Helper di `User` (`isAdmin()`, `isKasir()`, `isKitchen()`, `isActive()`) dipakai untuk cek role di controller dan view.
+- Customer **tidak** punya akun. Tidak ada `register` publik; login staf memakai halaman `/login` biasa.
 
 ## 5. Sesi Meja (Table Session)
 
@@ -137,16 +151,16 @@ $total    = $subtotal + $tax + $service;
 
 ## 9. Kitchen Display
 
-- Panel Filament `/kitchen` berisi satu **custom page** `KitchenBoard` (Filament Page adalah Livewire component) dengan `wire:poll.5s`.
-- Panel hanya mendaftarkan satu halaman sehingga navigasi sidebar minimal (bisa disembunyikan lewat konfigurasi panel).
+- Halaman `/kitchen` adalah satu halaman Blade full-screen (`resources/views/kitchen/board.blade.php`) yang di-render oleh `KitchenBoardController@index`.
+- Papan memuat ulang data via `fetch('/kitchen/orders')` setiap 5 detik, lalu merender ulang kartu antrean tanpa reload halaman.
 - Query: pesanan `confirmed`/`preparing` diurutkan `confirmed_at`, eager load `items`, `table`.
-- Aksi: `start(order)`, `markItemReady(item)`, `markOrderReady(order)` sebagai method di page.
-- Semua aksi memakai policy + transisi status yang valid; akses panel dibatasi role `kitchen`/`admin`.
+- Aksi `start(order)`, `markItemReady(item)`, `markOrderReady(order)` dikirim sebagai `POST` ke route khusus dan merespons JSON agar papan bisa diperbarui.
+- Semua aksi memakai policy + transisi status yang valid; akses dibatasi role `kitchen`/`admin` lewat middleware.
 
 ## 10. QR Code
 
 - `QrCodeService::svg(RestaurantTable $table): string` memakai `endroid/qr-code`.
-- Ditampilkan di halaman detail meja (Filament) dan bisa diunduh SVG (cetak tajam).
+- Ditampilkan di halaman detail meja (admin) dan bisa diunduh SVG (cetak tajam).
 - Tidak menyimpan file QR di disk; digenerate on-the-fly agar token bisa dirotasi.
 
 ## 11. Keamanan
@@ -158,7 +172,7 @@ $total    = $subtotal + $tax + $service;
 | Mass assignment | `$fillable` eksplisit; nominal & status **tidak** diisi dari request |
 | Akses order | `access_token` acak, bukan ID berurutan |
 | XSS | Escaping Blade default; konten admin di-escape, tidak ada `{!! !!}` untuk input user |
-| Login staf | Filament login + throttle bawaan; tidak ada registrasi publik |
+| Login staf | Laravel session auth + throttle login; tidak ada registrasi publik |
 | Upload | Validasi mime/ukuran, simpan di `storage/app/public`, bukan `public/` langsung |
 
 ## 12. Performa
@@ -185,12 +199,12 @@ Tidak butuh queue worker atau cron untuk MVP (semua sinkron).
 
 | ID | Keputusan | Alternatif yang ditolak | Alasan |
 | --- | --- | --- | --- |
-| ADR-01 | Filament untuk back-office | Blade custom, Nova | Cepat, gratis, cukup fleksibel |
+| ADR-01 | Panel back-office manual (Blade + controller) | Panel admin pihak ketiga, Nova | Kontrol penuh UI & otorisasi, tanpa dependensi panel tambahan, konsisten dengan Bootstrap publik |
 | ADR-02 | Role sebagai enum kolom `users.role` | `spatie/laravel-permission` | 4 role statis, tidak butuh permission dinamis |
 | ADR-03 | Nominal integer rupiah | decimal/float | Menghindari galat pembulatan |
 | ADR-04 | Polling 5 detik | WebSocket/Reverb, SSE | Sederhana, cukup untuk 1 outlet; mudah di-upgrade |
 | ADR-05 | Cart di session | Cart di database | Tidak perlu login; data sementara |
 | ADR-06 | Snapshot harga di `order_items` | Relasi harga ke `menus` | Histori tidak berubah saat harga diubah |
 | ADR-07 | QR digenerate server-side (SVG) | Library JS di browser | Bisa dicetak tajam, token tidak terekspos di JS |
-| ADR-08 | Bootstrap untuk halaman publik | Tailwind | Sudah terpasang, tim familiar, Filament tetap pakai Tailwind internal |
-| ADR-09 | Kitchen sebagai panel Filament (custom page) | Halaman Livewire terpisah | Login/otorisasi/layout staf seragam, kode lebih sedikit |
+| ADR-08 | Bootstrap untuk seluruh UI | Tailwind | Sudah terpasang, tim familiar, satu sistem style untuk publik & staf |
+| ADR-09 | Kitchen sebagai halaman Blade + polling | Livewire, custom page pihak ketiga | Sederhana, layout staf seragam, tanpa dependensi tambahan |
