@@ -7,8 +7,10 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TableController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Middleware\EnsureAdminRole;
+use App\Http\Middleware\EnsureTableSession;
 use App\Models\Category;
 use App\Models\Menu;
+use App\Models\RestaurantTable;
 use App\Support\DemoOrder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -100,8 +102,32 @@ Route::get('/menu/{slug}', function (string $slug) {
     ]);
 })->name('menu.show');
 
-Route::get('/cart', fn () => view('pages.cart', ['order' => DemoOrder::get()]))->name('cart');
-Route::get('/checkout', fn () => view('pages.checkout', ['order' => DemoOrder::get()]))->name('checkout');
+Route::get('/t/{token}', function (string $token) {
+    $table = RestaurantTable::query()
+        ->where('qr_token', $token)
+        ->firstOrFail();
+
+    session(['table_id' => $table->id]);
+
+    return redirect()
+        ->route('menu')
+        ->with('success', 'Sesi Meja '.$table->number.' aktif');
+})->whereUuid('token')->name('table.enter');
+
+Route::get('/cart', fn () => view('pages.cart', ['order' => DemoOrder::get()]))
+    ->middleware(EnsureTableSession::class)
+    ->name('cart');
+
+Route::get('/checkout', fn () => view('pages.checkout', ['order' => DemoOrder::get()]))
+    ->middleware(EnsureTableSession::class)
+    ->name('checkout');
+
+Route::post('/checkout', function () {
+    return redirect()
+        ->route('status')
+        ->with('success', 'Pesanan berhasil dikirim.');
+})->middleware(EnsureTableSession::class)->name('checkout.store');
+
 Route::get('/status', fn () => view('pages.status', ['order' => DemoOrder::get()]))->name('status');
 Route::view('/booking', 'pages.booking')->name('booking');
 Route::view('/contact', 'pages.contact')->name('contact');
