@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TableController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Public\CartController;
 use App\Http\Middleware\EnsureAdminRole;
 use App\Http\Middleware\EnsureTableSession;
 use App\Models\Category;
@@ -114,9 +115,21 @@ Route::get('/t/{token}', function (string $token) {
         ->with('success', 'Sesi Meja '.$table->number.' aktif');
 })->whereUuid('token')->name('table.enter');
 
-Route::get('/cart', fn () => view('pages.cart', ['order' => DemoOrder::get()]))
+Route::get('/cart', [CartController::class, 'index'])
     ->middleware(EnsureTableSession::class)
     ->name('cart');
+
+Route::post('/cart/add/{menu}', [CartController::class, 'add'])
+    ->middleware(EnsureTableSession::class)
+    ->name('cart.add');
+
+Route::patch('/cart/update/{menu}', [CartController::class, 'update'])
+    ->middleware(EnsureTableSession::class)
+    ->name('cart.update');
+
+Route::delete('/cart/remove/{menu}', [CartController::class, 'remove'])
+    ->middleware(EnsureTableSession::class)
+    ->name('cart.remove');
 
 Route::get('/checkout', fn () => view('pages.checkout', ['order' => DemoOrder::get()]))
     ->middleware(EnsureTableSession::class)
