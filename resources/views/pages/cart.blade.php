@@ -1,122 +1,150 @@
 @extends('layouts.base')
 
 @section('title', 'Keranjang')
-@section('description', 'Keranjang pesanan untuk sesi makan di meja.')
+
+@php
+    $menuImage = function (?string $path): string {
+        if (! $path) {
+            return asset('img/card-pizza-margherita.webp');
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+
+        if (str_contains($path, '/')) {
+            return asset('storage/'.preg_replace('#^public/#', '', $path));
+        }
+
+        return asset('img/thumb-'.$path);
+    };
+@endphp
+
+@push('head')
+    <style>
+        .cart-list{display:flex;flex-direction:column;gap:.9rem}
+        .cart-row{display:flex;align-items:center;gap:1rem;padding:1rem;background:#fff;border:1px solid rgba(28,25,23,.08);border-radius:.9rem}
+        .cart-thumb{width:72px;height:72px;object-fit:cover;border-radius:.65rem;border:1px solid #E7E5E4;flex:0 0 auto}
+        .cart-info{flex:1 1 auto;min-width:0}
+        .cart-info h3{font-size:1rem;margin:0 0 .15rem}
+        .cart-note{margin:0;color:#78716C;font-size:.85rem}
+        .cart-price{color:#57534E;font-size:.9rem}
+        .cart-qty{display:flex;align-items:center;gap:.4rem}
+        .cart-qty input{width:64px;padding:.4rem .5rem;border:1px solid #D6D3D1;border-radius:.5rem;font:inherit;text-align:center}
+        .cart-line{min-width:110px;text-align:right;font-weight:700}
+        .cart-remove{padding:.4rem .6rem;border:0;border-radius:.5rem;background:#FEE2E2;color:#991B1B;font:inherit;font-size:.8rem;cursor:pointer}
+        .cart-summary{padding:1.25rem;background:#fff;border:1px solid rgba(28,25,23,.08);border-radius:.9rem;position:sticky;top:1rem}
+        .cart-summary h2{font-size:1.1rem;margin:0 0 1rem}
+        .cart-summary dl{margin:0 0 1rem}
+        .cart-summary-row{display:flex;justify-content:space-between;gap:1rem;padding:.35rem 0;font-size:.92rem;border-bottom:1px dashed #E7E5E4}
+        .cart-summary-row:last-child{border-bottom:0;padding-top:.6rem;font-size:1.05rem;font-weight:700}
+        .empty-state{padding:2rem;text-align:center;background:#fff;border:1px dashed #D6D3D1;border-radius:.9rem}
+        @media (max-width: 575.98px) {
+            .cart-row{flex-wrap:wrap}
+            .cart-line{text-align:left}
+        }
+    </style>
+@endpush
 
 @section('body')
     @include('partials.site-navbar')
 
     <main>
-        @include('partials.page-head', [
-            'eyebrow' => 'Keranjang',
-            'title' => 'Pesananmu.',
-            'lead' => 'Periksa pesanan sebelum dikirim ke kasir. Jumlah bisa diubah langsung di sini.',
-            'crumbs' => ['Keranjang' => null],
-            'meta' => '<span><i class="bi bi-shop me-1"></i>' . $order['table'] . '</span>
-                <span><i class="bi bi-bag me-1"></i><span data-item-count>' . $order['item_count'] . '</span> item</span>',
-        ])
-
-        <section class="section pt-0">
+        <section class="section">
             <div class="container">
-                <div class="row g-4 g-lg-5">
-                    <div class="col-lg-8" data-cart-list-col>
-                        <div class="card-soft">
-                            <div class="card-body">
-                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                                    <h2 class="h5 mb-0">Item pesanan</h2>
-                                    <a class="link-arrow" href="{{ route('menu') }}">
-                                        Tambah menu <i class="bi bi-plus-lg"></i>
-                                    </a>
-                                </div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ route('home') }}">Beranda</a></li>
+                        <li class="breadcrumb-item"><a href="{{ route('menu') }}">Menu</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Keranjang</li>
+                    </ol>
+                </nav>
 
-                                <div data-cart>
-                                    @foreach ($order['items'] as $item)
-                                        <div class="cart-row" data-cart-row data-price="{{ $item['price'] }}">
-                                            <img src="{{ asset('img/thumb-' . $item['image']) }}" alt="{{ $item['name'] }}"
-                                                loading="lazy">
-                                            <div class="flex-grow-1">
-                                                <div class="d-flex justify-content-between gap-2">
-                                                    <div>
-                                                        <h3 class="h6 mb-1">{{ $item['name'] }}</h3>
-                                                        <p class="text-soft small mb-1">
-                                                            Rp {{ number_format($item['price'], 0, ',', '.') }} / porsi
-                                                        </p>
-                                                        @if ($item['note'])
-                                                            <p class="cart-note mb-0">
-                                                                <i class="bi bi-chat-left-text me-1"></i>{{ $item['note'] }}
-                                                            </p>
-                                                        @endif
-                                                    </div>
-                                                    <button type="button" class="cart-remove" data-cart-remove
-                                                        aria-label="Hapus {{ $item['name'] }}">
-                                                        <i class="bi bi-trash3"></i>
-                                                    </button>
-                                                </div>
+                <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+                    <div>
+                        <p class="eyebrow mb-1">Pesanan Anda</p>
+                        <h1 class="mb-1">Keranjang</h1>
+                        <p class="text-soft mb-0">Meja {{ $currentTable->number ?? '—' }}</p>
+                    </div>
+                    <a class="btn btn-outline-ink" href="{{ route('menu') }}">Tambah Menu</a>
+                </div>
 
-                                                <div class="d-flex justify-content-between align-items-center mt-2">
-                                                    <div class="cart-qty">
-                                                        <button type="button" data-qty-btn="-1"
-                                                            aria-label="Kurangi jumlah {{ $item['name'] }}">&minus;</button>
-                                                        <input type="number" value="{{ $item['qty'] }}" min="1"
-                                                            max="99" data-qty
-                                                            aria-label="Jumlah {{ $item['name'] }}">
-                                                        <button type="button" data-qty-btn="1"
-                                                            aria-label="Tambah jumlah {{ $item['name'] }}">+</button>
-                                                    </div>
-                                                    <strong class="cart-line-total" data-line-total>
-                                                        Rp {{ number_format($item['line_total'], 0, ',', '.') }}
-                                                    </strong>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    @endforeach
-
-                                    <div class="cart-empty text-center py-5" data-cart-empty hidden>
-                                        <i class="bi bi-bag display-5 text-soft"></i>
-                                        <p class="mt-2 mb-3">Keranjangmu kosong.</p>
-                                        <a class="btn btn-brand" href="{{ route('menu') }}">Lihat menu</a>
-                                    </div>
-                                </div>
-
-                                <p class="form-text mt-3 mb-0">
-                                    <i class="bi bi-info-circle me-1"></i>Pesanan dikirim ke kasir setelah kamu
-                                    konfirmasi di halaman checkout.
-                                </p>
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        @if ($items->isEmpty())
+                            <div class="empty-state">
+                                <i class="bi bi-bag fs-3 text-soft"></i>
+                                <h2 class="h4 mt-3 mb-2">Keranjang masih kosong</h2>
+                                <p class="text-soft mb-4">Tambahkan menu favoritmu untuk mulai memesan dari meja.</p>
+                                <a class="btn btn-brand" href="{{ route('menu') }}">Lihat Menu</a>
                             </div>
-                        </div>
+                        @else
+                            <div class="cart-list">
+                                @foreach ($items as $item)
+                                    <article class="cart-row">
+                                        <img class="cart-thumb" src="{{ $menuImage($item['image']) }}"
+                                            alt="{{ $item['name'] }}" loading="lazy" decoding="async">
+
+                                        <div class="cart-info">
+                                            <h3>{{ $item['name'] }}</h3>
+                                            @if ($item['note'])
+                                                <p class="cart-note">{{ $item['note'] }}</p>
+                                            @endif
+                                            <span class="cart-price">Rp {{ number_format($item['price'], 0, ',', '.') }}</span>
+                                        </div>
+
+                                        <form class="cart-qty" method="POST"
+                                            action="{{ route('cart.update', ['menu' => $item['slug']]) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="number" name="qty" value="{{ $item['qty'] }}" min="1"
+                                                aria-label="Jumlah {{ $item['name'] }}">
+                                            <button type="submit" class="btn btn-outline-ink btn-sm">Update</button>
+                                        </form>
+
+                                        <div class="cart-line">Rp {{ number_format($item['line_total'], 0, ',', '.') }}</div>
+
+                                        <form method="POST"
+                                            action="{{ route('cart.remove', ['menu' => $item['slug']]) }}">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="cart-remove"
+                                                aria-label="Hapus {{ $item['name'] }}">Hapus</button>
+                                        </form>
+                                    </article>
+                                @endforeach
+                            </div>
+                        @endif
                     </div>
 
-                    <div class="col-lg-4" data-cart-summary-col>
-                        <aside class="summary-card" data-cart-summary>
-                            <h2 class="h5 mb-3">Ringkasan</h2>
-                            <ul class="summary-list">
-                                <li>
-                                    <span class="text-soft">Subtotal (<span data-item-count>{{ $order['item_count'] }}</span> item)</span>
-                                    <span data-subtotal>Rp {{ number_format($order['subtotal'], 0, ',', '.') }}</span>
-                                </li>
-                                <li>
-                                    <span class="text-soft">Pajak 10%</span>
-                                    <span data-tax>Rp {{ number_format($order['tax'], 0, ',', '.') }}</span>
-                                </li>
-                                <li>
-                                    <span class="text-soft">Service 5%</span>
-                                    <span data-service>Rp {{ number_format($order['service'], 0, ',', '.') }}</span>
-                                </li>
-                            </ul>
+                    <div class="col-lg-4">
+                        <aside class="cart-summary">
+                            <h2>Ringkasan Biaya</h2>
 
-                            <div class="summary-total d-flex justify-content-between" aria-live="polite">
-                                <span>Total</span>
-                                <span data-total>Rp {{ number_format($order['total'], 0, ',', '.') }}</span>
-                            </div>
+                            <dl>
+                                <div class="cart-summary-row">
+                                    <dt class="fw-normal">Subtotal</dt>
+                                    <dd class="mb-0">Rp {{ number_format($subtotal, 0, ',', '.') }}</dd>
+                                </div>
+                                <div class="cart-summary-row">
+                                    <dt class="fw-normal">Pajak 10%</dt>
+                                    <dd class="mb-0">Rp {{ number_format($tax, 0, ',', '.') }}</dd>
+                                </div>
+                                <div class="cart-summary-row">
+                                    <dt class="fw-normal">Service 5%</dt>
+                                    <dd class="mb-0">Rp {{ number_format($service, 0, ',', '.') }}</dd>
+                                </div>
+                                <div class="cart-summary-row">
+                                    <dt>Total</dt>
+                                    <dd class="mb-0">Rp {{ number_format($total, 0, ',', '.') }}</dd>
+                                </div>
+                            </dl>
 
-                            <a class="btn btn-brand w-100 py-2 mt-3" href="{{ route('checkout') }}">
-                                Lanjut ke checkout
-                            </a>
-                            <a class="btn btn-outline-ink w-100 py-2 mt-2" href="{{ route('menu') }}">Tambah menu</a>
-
-                            <p class="form-text mt-3 mb-0">
-                                <i class="bi bi-info-circle me-1"></i>Total sudah termasuk pajak 10% dan service 5%.
-                            </p>
+                            @if ($items->isEmpty())
+                                <span class="btn btn-brand w-100 disabled" aria-disabled="true">Lanjut ke Checkout</span>
+                            @else
+                                <a class="btn btn-brand w-100" href="{{ route('checkout') }}">Lanjut ke Checkout</a>
+                            @endif
                         </aside>
                     </div>
                 </div>

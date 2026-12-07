@@ -14,11 +14,131 @@
 
     @vite('resources/sass/app.scss')
 
+    <style>
+        .flash-stack {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 1080;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            width: min(360px, calc(100vw - 2rem));
+            pointer-events: none;
+        }
+
+        .flash-alert {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 0;
+            padding: 0.85rem 1rem;
+            border-radius: 0.6rem;
+            font-size: 0.9rem;
+            box-shadow: 0 12px 30px rgba(28, 25, 23, 0.18);
+            animation: flash-slide-in 0.25s ease-out;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            pointer-events: auto;
+        }
+
+        .flash-alert span {
+            line-height: 1.4;
+        }
+
+        .flash-alert.is-leaving {
+            opacity: 0;
+            transform: translateX(0.75rem);
+        }
+
+        .flash-alert__close {
+            flex: 0 0 auto;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            font-size: 1.2rem;
+            line-height: 1;
+            cursor: pointer;
+            opacity: 0.65;
+        }
+
+        .flash-alert__close:hover,
+        .flash-alert__close:focus-visible {
+            opacity: 1;
+        }
+
+        .alert--success {
+            background-color: #DCFCE7;
+            color: #166534;
+            border: 1px solid #BBF7D0;
+        }
+
+        .alert--error {
+            background-color: #FEE2E2;
+            color: #991B1B;
+            border: 1px solid #FECACA;
+        }
+
+        @keyframes flash-slide-in {
+            from {
+                opacity: 0;
+                transform: translateY(-0.5rem) translateX(0.75rem);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) translateX(0);
+            }
+        }
+    </style>
+
     @stack('styles')
 </head>
 
 <body class="@yield('body-class')">
+    @if (session('success') || session('error'))
+        <div class="flash-stack" aria-live="polite">
+            @if (session('success'))
+                <div class="alert alert--success flash-alert" role="status">
+                    <span>{{ session('success') }}</span>
+                    <button type="button" class="flash-alert__close" aria-label="Tutup notifikasi">&times;</button>
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="alert alert--error flash-alert" role="alert">
+                    <span>{{ session('error') }}</span>
+                    <button type="button" class="flash-alert__close" aria-label="Tutup notifikasi">&times;</button>
+                </div>
+            @endif
+        </div>
+    @endif
+
     @yield('body')
+
+    <script>
+        document.querySelectorAll('.flash-alert').forEach(function (element) {
+            var closeButton = element.querySelector('.flash-alert__close');
+
+            var dismiss = function () {
+                element.classList.add('is-leaving');
+
+                window.setTimeout(function () {
+                    element.remove();
+                }, 300);
+            };
+
+            var timeout = window.setTimeout(dismiss, 5000);
+
+            if (closeButton) {
+                closeButton.addEventListener('click', function () {
+                    window.clearTimeout(timeout);
+                    dismiss();
+                });
+            }
+        });
+    </script>
 
     @vite('resources/js/app.js')
 
