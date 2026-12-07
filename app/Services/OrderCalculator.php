@@ -14,7 +14,7 @@ class OrderCalculator
      */
     public static function calculate(array $items): array
     {
-        $subtotal = array_reduce($items, fn(int $carry, array $item) => $carry + ($item['unit_price'] * $item['quantity']), 0);
+        $subtotal = array_reduce($items, fn(int $carry, array $item) => $carry + (($item['unit_price'] ?? 0) * (($item['quantity'] ?? 1))), 0);
 
         $taxRate = self::getTaxRate();
         $serviceRate = self::getServiceRate();

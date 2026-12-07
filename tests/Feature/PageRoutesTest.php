@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
+use App\Models\Menu;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -50,6 +52,20 @@ class PageRoutesTest extends TestCase
 
     public function test_menu_detail_is_rendered(): void
     {
+        // Buat kategori dan menu di database dulu
+        $category = Category::factory()->create([
+            'slug' => 'pasta',
+            'name' => 'Pasta',
+        ]);
+
+        $menu = Menu::factory()->create([
+            'slug' => 'spaghetti-carbonara',
+            'name' => 'Spaghetti Carbonara',
+            'category_id' => $category->id,
+            'is_available' => true,
+            'price' => 85000,
+        ]);
+
         $this->get('/menu/spaghetti-carbonara')
             ->assertOk()
             ->assertSee('Spaghetti Carbonara');
@@ -57,7 +73,8 @@ class PageRoutesTest extends TestCase
 
     public function test_unknown_menu_item_returns_not_found(): void
     {
-        $this->get('/menu/unknown-item')->assertNotFound();
+        $this->get('/menu/non-existent-slug')
+            ->assertNotFound();
     }
 
     public function test_pages_do_not_link_to_static_html_files(): void
