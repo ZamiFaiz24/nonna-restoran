@@ -59,4 +59,44 @@ class Order extends Model
     {
         return $this->belongsTo(User::class, 'confirmed_by');
     }
+
+    public function isPending(): bool
+    {
+        return $this->status === 'pending';
+    }
+
+    public function isConfirmed(): bool
+    {
+        return $this->status === 'confirmed';
+    }
+
+    public function isPreparing(): bool
+    {
+        return $this->status === 'preparing';
+    }
+
+    public function isReady(): bool
+    {
+        return $this->status === 'ready';
+    }
+
+    public function isPaid(): bool
+    {
+        return $this->payment_status === 'paid';
+    }
+
+    public function canBePaid(): bool
+    {
+        return ($this->isConfirmed() || $this->isPreparing()) && ! $this->isPaid();
+    }
+
+    public function canBeCancelled(): bool
+    {
+        return $this->isPending() || $this->isConfirmed();
+    }
+
+    public function canBeCompleted(): bool
+    {
+        return $this->isReady() && $this->isPaid();
+    }
 }

@@ -8,8 +8,10 @@ use App\Http\Controllers\Admin\TableController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Public\CartController;
 use App\Http\Controllers\Public\CheckoutController;
+use App\Http\Controllers\Kasir\OrderController;
 use App\Http\Controllers\Public\OrderStatusController;
 use App\Http\Middleware\EnsureAdminRole;
+use App\Http\Middleware\EnsureKasirRole;
 use App\Http\Middleware\EnsureTableSession;
 use App\Models\Category;
 use App\Models\Menu;
@@ -183,4 +185,15 @@ Route::prefix('admin')
         Route::resource('tables', TableController::class)->except(['show']);
         Route::resource('users', UserController::class)->except(['show']);
         Route::resource('settings', SettingController::class)->except(['show', 'create']);
+    });
+
+Route::prefix('kasir')
+    ->middleware(['web', 'auth', EnsureKasirRole::class])
+    ->name('kasir.')
+    ->group(function () {
+        Route::get('/', [OrderController::class, 'index'])->name('index');
+        Route::post('/order/{order}/confirm', [OrderController::class, 'confirm'])->name('order.confirm');
+        Route::post('/order/{order}/pay', [OrderController::class, 'pay'])->name('order.pay');
+        Route::post('/order/{order}/cancel', [OrderController::class, 'cancel'])->name('order.cancel');
+        Route::post('/order/{order}/complete', [OrderController::class, 'complete'])->name('order.complete');
     });
