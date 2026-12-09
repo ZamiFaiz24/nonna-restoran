@@ -143,6 +143,8 @@ Route::post('/checkout', [CheckoutController::class, 'store'])
 
 Route::get('/order/{number}', [OrderStatusController::class, 'show'])->name('order.show');
 
+Route::get('/order/{number}/status', [OrderStatusController::class, 'status'])->name('order.status');
+
 Route::get('/status', fn () => view('pages.status', ['order' => DemoOrder::get()]))->name('status');
 Route::view('/booking', 'pages.booking')->name('booking');
 Route::view('/contact', 'pages.contact')->name('contact');
