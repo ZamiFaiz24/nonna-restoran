@@ -4,11 +4,15 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Menu;
+use App\Models\RestaurantTable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class PageRoutesTest extends TestCase
 {
+    use RefreshDatabase;
+
     /**
      * @return array<string, array{string}>
      */
@@ -33,6 +37,29 @@ class PageRoutesTest extends TestCase
     #[DataProvider('pageProvider')]
     public function test_pages_are_rendered(string $uri): void
     {
+        if (in_array($uri, ['/cart', '/checkout'], true)) {
+            $category = Category::factory()->create();
+            $menu = Menu::factory()->create([
+                'category_id' => $category->id,
+                'is_available' => true,
+                'price' => 25000,
+            ]);
+            $table = RestaurantTable::factory()->create();
+
+            $this->withSession([
+                'table_id' => $table->id,
+                'cart.'.$table->id => [
+                    $menu->slug => [
+                        'slug' => $menu->slug,
+                        'qty' => 1,
+                        'note' => '',
+                    ],
+                ],
+            ])->get($uri)->assertOk();
+
+            return;
+        }
+
         $this->get($uri)->assertOk();
     }
 

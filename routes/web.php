@@ -9,9 +9,11 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Public\CartController;
 use App\Http\Controllers\Public\CheckoutController;
 use App\Http\Controllers\Kasir\OrderController;
+use App\Http\Controllers\Kitchen\OrderController as KitchenOrderController;
 use App\Http\Controllers\Public\OrderStatusController;
 use App\Http\Middleware\EnsureAdminRole;
 use App\Http\Middleware\EnsureKasirRole;
+use App\Http\Middleware\EnsureKitchenRole;
 use App\Http\Middleware\EnsureTableSession;
 use App\Models\Category;
 use App\Models\Menu;
@@ -196,4 +198,14 @@ Route::prefix('kasir')
         Route::post('/order/{order}/pay', [OrderController::class, 'pay'])->name('order.pay');
         Route::post('/order/{order}/cancel', [OrderController::class, 'cancel'])->name('order.cancel');
         Route::post('/order/{order}/complete', [OrderController::class, 'complete'])->name('order.complete');
+    });
+
+Route::prefix('kitchen')
+    ->middleware(['web', 'auth', EnsureKitchenRole::class])
+    ->name('kitchen.')
+    ->group(function () {
+        Route::get('/', [KitchenOrderController::class, 'index'])->name('index');
+        Route::post('/order/{order}/start', [KitchenOrderController::class, 'start'])->name('order.start');
+        Route::post('/order/{order}/item-ready/{item}', [KitchenOrderController::class, 'markItemReady'])->name('order.item-ready');
+        Route::post('/order/{order}/ready', [KitchenOrderController::class, 'markOrderReady'])->name('order.ready');
     });
