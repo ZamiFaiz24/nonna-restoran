@@ -1,149 +1,137 @@
 @extends('layouts.base')
 
 @section('title', 'Checkout')
-@section('description', 'Konfirmasi pesanan dan pilih metode pembayaran di kasir.')
+
+@push('head')
+    <style>
+        .checkout-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:1.25rem;align-items:start}
+        .checkout-panel{background:#fff;border:1px solid rgba(28,25,23,.08);border-radius:.9rem;padding:1.25rem}
+        .checkout-panel h2{font-size:1.05rem;margin:0 0 1rem}
+        .checkout-form{display:grid;gap:1rem}
+        .field label{display:block;margin-bottom:.35rem;font-size:.85rem;font-weight:600}
+        .field input[type="text"],.field textarea{width:100%;padding:.55rem .7rem;border:1px solid #D6D3D1;border-radius:.5rem;background:#fff;color:var(--ink);font:inherit;font-size:.9rem}
+        .field textarea{min-height:90px;resize:vertical}
+        .field input[readonly]{background:#F5F1EA;color:#57534E}
+        .field-error{display:block;margin-top:.25rem;color:#B91C1C;font-size:.8rem}
+        .checkout-items{display:flex;flex-direction:column;gap:.75rem;margin-bottom:1rem}
+        .checkout-item{display:flex;justify-content:space-between;gap:1rem;padding-bottom:.75rem;border-bottom:1px dashed #E7E5E4;font-size:.9rem}
+        .checkout-item:last-child{border-bottom:0;padding-bottom:0}
+        .checkout-item strong{display:block}
+        .checkout-item small{color:#78716C}
+        .summary-row{display:flex;justify-content:space-between;gap:1rem;padding:.35rem 0;font-size:.92rem;border-bottom:1px dashed #E7E5E4}
+        .summary-row:last-child{border-bottom:0;padding-top:.6rem;font-size:1.05rem;font-weight:700}
+        .btn-block{display:block;width:100%;text-align:center}
+        @media (max-width: 991.98px) {
+            .checkout-grid{grid-template-columns:1fr}
+        }
+    </style>
+@endpush
 
 @section('body')
     @include('partials.site-navbar')
 
     <main>
-        @include('partials.page-head', [
-            'eyebrow' => 'Checkout',
-            'title' => 'Konfirmasi pesanan.',
-            'lead' => 'Pesanan akan diterima kasir dan dapur. Pembayaran dilakukan setelah pesanan selesai.',
-            'crumbs' => ['Keranjang' => route('cart'), 'Checkout' => null],
-            'meta' => '<span><i class="bi bi-shop me-1"></i>' . $order['table'] . '</span>
-                <span><i class="bi bi-bag me-1"></i>' . $order['item_count'] . ' item</span>
-                <span><i class="bi bi-cash-coin me-1"></i>Rp ' . number_format($order['total'], 0, ',', '.') . '</span>',
-        ])
-
-        <section class="section pt-0">
+        <section class="section">
             <div class="container">
-                <div class="row g-4 g-lg-5">
-                    <div class="col-lg-7">
-                        <div class="card-soft">
-                            <div class="card-body p-4 p-lg-5">
-                                <h2 class="h5 mb-3">Detail pemesan</h2>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ route('home') }}">Beranda</a></li>
+                        <li class="breadcrumb-item"><a href="{{ route('menu') }}">Menu</a></li>
+                        <li class="breadcrumb-item"><a href="{{ route('cart') }}">Keranjang</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Checkout</li>
+                    </ol>
+                </nav>
 
-                                <form class="row g-3" data-demo-form novalidate>
-                                    <div class="col-md-6">
-                                        <label class="form-label" for="checkout-name">Nama</label>
-                                        <input class="form-control" id="checkout-name" name="name" type="text"
-                                            autocomplete="name" required>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label" for="checkout-phone">No. WhatsApp</label>
-                                        <input class="form-control" id="checkout-phone" name="phone" type="tel"
-                                            autocomplete="tel" placeholder="0812-3456-7890" required>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label" for="checkout-table">Meja</label>
-                                        <input class="form-control" id="checkout-table" type="text"
-                                            value="{{ $order['table'] }}" readonly>
-                                        <p class="form-text mb-0">Terisi otomatis dari QR di meja.</p>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label" for="checkout-time">Waktu kirim</label>
-                                        <select class="form-select" id="checkout-time" name="time" required>
-                                            <option value="now" selected>Sekarang</option>
-                                            <option value="15">15 menit lagi</option>
-                                            <option value="30">30 menit lagi</option>
-                                        </select>
-                                    </div>
+                <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+                    <div>
+                        <p class="eyebrow mb-1">Konfirmasi Pesanan</p>
+                        <h1 class="mb-1">Checkout</h1>
+                        <p class="text-soft mb-0">Meja {{ $currentTable->number ?? '—' }}</p>
+                    </div>
+                    <a class="btn btn-outline-ink" href="{{ route('cart') }}">Kembali ke Keranjang</a>
+                </div>
 
-                                    <div class="col-12">
-                                        <span class="form-label d-block">Metode pembayaran</span>
-                                        <label class="payment-option mb-2">
-                                            <input class="form-check-input mt-1" type="radio" name="payment"
-                                                value="cashier" checked>
-                                            <span>
-                                                <strong>Bayar di kasir</strong>
-                                                <span class="d-block text-soft small">
-                                                    Tunai atau kartu debit/kredit setelah pesanan selesai.
-                                                </span>
-                                            </span>
-                                        </label>
-                                        <label class="payment-option is-disabled">
-                                            <input class="form-check-input mt-1" type="radio" name="payment"
-                                                value="online" disabled>
-                                            <span>
-                                                <strong>Bayar online
-                                                    <span class="badge-soft badge-soft--gold ms-1">Segera</span>
-                                                </strong>
-                                                <span class="d-block text-soft small">
-                                                    QRIS dan kartu via payment gateway (Phase 2).
-                                                </span>
-                                            </span>
-                                        </label>
-                                    </div>
+                @if ($errors->any())
+                    <div class="alert alert--error mb-4" role="alert">
+                        <ul class="mb-0">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
 
-                                    <div class="col-12">
-                                        <label class="form-label" for="checkout-notes">Catatan pesanan
-                                            <span class="text-soft fw-normal">(opsional)</span></label>
-                                        <textarea class="form-control" id="checkout-notes" name="notes" rows="3"
-                                            placeholder="Alergi, permintaan khusus, atau catatan untuk dapur"></textarea>
-                                    </div>
+                <div class="checkout-grid">
+                    <form class="checkout-panel checkout-form" method="POST" action="{{ route('checkout.store') }}">
+                        @csrf
 
-                                    <div class="col-12">
-                                        <button class="btn btn-brand w-100 py-2" type="submit">
-                                            Kirim pesanan ke kasir
-                                        </button>
-                                    </div>
+                        <h2>Data Pesanan</h2>
 
-                                    <div class="col-12" data-form-success hidden>
-                                        <div class="alert alert-success mb-0" role="status">
-                                            Pesanan dikirim ke kasir.
-                                            <a class="alert-link" href="{{ route('status') }}">Lihat status pesanan</a>.
-                                        </div>
-                                    </div>
-                                </form>
-                            </div>
+                        <div class="field">
+                            <label for="customer_name">Nama <span class="text-soft">(opsional)</span></label>
+                            <input id="customer_name" type="text" name="customer_name"
+                                value="{{ old('customer_name') }}" maxlength="100" autocomplete="name">
+                            @error('customer_name')
+                                <span class="field-error">{{ $message }}</span>
+                            @enderror
                         </div>
-                    </div>
 
-                    <div class="col-lg-5">
-                        <aside class="summary-card">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <h2 class="h5 mb-0">Pesananmu</h2>
-                                <a class="small text-soft" href="{{ route('cart') }}">Ubah</a>
-                            </div>
+                        <div class="field">
+                            <label for="notes">Catatan <span class="text-soft">(opsional)</span></label>
+                            <textarea id="notes" name="notes" maxlength="500"
+                                placeholder="Contoh: tanpa bawang, pedas sedang...">{{ old('notes') }}</textarea>
+                            @error('notes')
+                                <span class="field-error">{{ $message }}</span>
+                            @enderror
+                        </div>
 
-                            <ul class="summary-list">
-                                @foreach ($order['items'] as $item)
-                                    <li>
-                                        <span class="text-soft">{{ $item['name'] }} × {{ $item['qty'] }}</span>
-                                        <span>Rp {{ number_format($item['line_total'], 0, ',', '.') }}</span>
-                                    </li>
-                                @endforeach
-                            </ul>
+                        <div class="field">
+                            <label for="table">Meja</label>
+                            <input id="table" type="text" value="Meja {{ $currentTable->number ?? '—' }}" readonly>
+                        </div>
 
-                            <hr class="my-3 border-soft">
+                        <button type="submit" class="btn btn-brand btn-block">Kirim Pesanan</button>
+                    </form>
 
-                            <ul class="summary-list">
-                                <li>
-                                    <span class="text-soft">Subtotal</span>
-                                    <span>Rp {{ number_format($order['subtotal'], 0, ',', '.') }}</span>
-                                </li>
-                                <li>
-                                    <span class="text-soft">Pajak 10%</span>
-                                    <span>Rp {{ number_format($order['tax'], 0, ',', '.') }}</span>
-                                </li>
-                                <li>
-                                    <span class="text-soft">Service 5%</span>
-                                    <span>Rp {{ number_format($order['service'], 0, ',', '.') }}</span>
-                                </li>
-                            </ul>
+                    <aside class="checkout-panel">
+                        <h2>Ringkasan Pesanan</h2>
 
-                            <div class="summary-total d-flex justify-content-between">
-                                <span>Total</span>
-                                <span>Rp {{ number_format($order['total'], 0, ',', '.') }}</span>
-                            </div>
+                        <div class="checkout-items">
+                            @foreach ($items as $item)
+                                <div class="checkout-item">
+                                    <div>
+                                        <strong>{{ $item['name'] }}</strong>
+                                        <small>{{ $item['qty'] }} &times; Rp {{ number_format($item['price'], 0, ',', '.') }}</small>
+                                        @if ($item['note'])
+                                            <small class="d-block">{{ $item['note'] }}</small>
+                                        @endif
+                                    </div>
+                                    <span>Rp {{ number_format($item['line_total'], 0, ',', '.') }}</span>
+                                </div>
+                            @endforeach
+                        </div>
 
-                            <p class="form-text mt-3 mb-0">
-                                <i class="bi bi-info-circle me-1"></i>Total sudah termasuk pajak 10% dan service 5%.
-                            </p>
-                        </aside>
-                    </div>
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <span>Rp {{ number_format($subtotal, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Pajak 10%</span>
+                            <span>Rp {{ number_format($tax, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Service 5%</span>
+                            <span>Rp {{ number_format($service, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="summary-row">
+                            <strong>Total</strong>
+                            <strong>Rp {{ number_format($total, 0, ',', '.') }}</strong>
+                        </div>
+
+                        <p class="text-soft small mt-3 mb-0">
+                            Pembayaran dilakukan di kasir setelah pesanan dikonfirmasi.
+                        </p>
+                    </aside>
                 </div>
             </div>
         </section>

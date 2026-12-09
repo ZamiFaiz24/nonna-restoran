@@ -7,6 +7,8 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TableController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Public\CartController;
+use App\Http\Controllers\Public\CheckoutController;
+use App\Http\Controllers\Public\OrderStatusController;
 use App\Http\Middleware\EnsureAdminRole;
 use App\Http\Middleware\EnsureTableSession;
 use App\Models\Category;
@@ -131,15 +133,15 @@ Route::delete('/cart/remove/{menu}', [CartController::class, 'remove'])
     ->middleware(EnsureTableSession::class)
     ->name('cart.remove');
 
-Route::get('/checkout', fn () => view('pages.checkout', ['order' => DemoOrder::get()]))
+Route::get('/checkout', [CheckoutController::class, 'index'])
     ->middleware(EnsureTableSession::class)
     ->name('checkout');
 
-Route::post('/checkout', function () {
-    return redirect()
-        ->route('status')
-        ->with('success', 'Pesanan berhasil dikirim.');
-})->middleware(EnsureTableSession::class)->name('checkout.store');
+Route::post('/checkout', [CheckoutController::class, 'store'])
+    ->middleware([EnsureTableSession::class, 'throttle:10,1'])
+    ->name('checkout.store');
+
+Route::get('/order/{number}', [OrderStatusController::class, 'show'])->name('order.show');
 
 Route::get('/status', fn () => view('pages.status', ['order' => DemoOrder::get()]))->name('status');
 Route::view('/booking', 'pages.booking')->name('booking');

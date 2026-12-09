@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Http\Controllers\Public;
+
+use App\Http\Controllers\Controller;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\RestaurantTable;
+use Illuminate\View\View;
+
+class OrderStatusController extends Controller
+{
+    /**
+     * Show the public status page for the given order number.
+     */
+    public function show(string $number): View
+    {
+        $order = Order::query()
+            ->where('number', $number)
+            ->firstOrFail();
+
+        $items = OrderItem::query()
+            ->where('order_id', $order->id)
+            ->orderBy('id')
+            ->get();
+
+        $table = RestaurantTable::query()->find($order->table_id);
+
+        return view('pages.order-status', compact('order', 'items', 'table'));
+    }
+}
