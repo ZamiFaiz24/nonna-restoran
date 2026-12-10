@@ -68,13 +68,17 @@ class PageRoutesTest extends TestCase
         $this->get('/register')->assertRedirect('/login');
     }
 
-    public function test_staff_login_page_uses_new_design(): void
+    public function test_staff_login_page_is_rendered(): void
     {
         $this->get('/login')
             ->assertOk()
+            ->assertSee('Portal Staf')
             ->assertSee('Masuk ke portal')
             ->assertSee('Khusus staf')
-            ->assertDontSee('Your Email');
+            ->assertSee('Ingat saya')
+            ->assertSee('Lupa kata sandi?')
+            ->assertSee('name="_token"', false)
+            ->assertDontSee('Versi demo');
     }
 
     public function test_menu_detail_is_rendered(): void

@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TableController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\CartController;
 use App\Http\Controllers\Public\CheckoutController;
 use App\Http\Controllers\Kasir\OrderController;
@@ -161,16 +162,7 @@ Route::get('/testimonial', fn () => view('pages.testimonial', [
     'quotes' => config('testimonials.quotes'),
 ]))->name('testimonial');
 
-Route::view('/login', 'auth.login')->name('login');
 Route::redirect('/register', '/login')->name('register');
-
-Route::post('/logout', function (Request $request) {
-    auth()->logout();
-    $request->session()->invalidate();
-    $request->session()->regenerateToken();
-
-    return redirect()->route('login');
-})->middleware('auth')->name('logout');
 
 if (app()->environment('local')) {
     Route::view('/styleguide', 'styleguide.index')->name('styleguide');
@@ -209,3 +201,20 @@ Route::prefix('kitchen')
         Route::post('/order/{order}/item-ready/{item}', [KitchenOrderController::class, 'markItemReady'])->name('order.item-ready');
         Route::post('/order/{order}/ready', [KitchenOrderController::class, 'markOrderReady'])->name('order.ready');
     });
+
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', function (Request $request) {
+        return match ($request->user()->role) {
+            'admin' => redirect()->route('admin.dashboard'),
+            'kasir' => redirect()->route('kasir.index'),
+            'kitchen' => redirect()->route('kitchen.index'),
+            default => redirect()->route('home'),
+        };
+    })->name('dashboard');
+
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+require __DIR__.'/auth.php';

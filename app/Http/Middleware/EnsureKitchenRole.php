@@ -13,7 +13,7 @@ class EnsureKitchenRole
     {
         $user = $request->user();
 
-        if ($user === null) {
+        if ($user === null || ! $user->isActive()) {
             abort(403);
         }
 

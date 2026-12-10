@@ -28,6 +28,15 @@ class AdminPanelAccessTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_inactive_admin_cannot_access_admin_panel(): void
+    {
+        $admin = User::factory()->admin()->inactive()->create();
+
+        $this->actingAs($admin)
+            ->get('/admin')
+            ->assertForbidden();
+    }
+
     public function test_guest_redirected_to_login(): void
     {
         $this->get('/admin')

@@ -18,6 +18,7 @@ class UserFactory extends Factory
             'password' => bcrypt('password'),
             'role' => fake()->randomElement(['admin', 'kasir', 'kitchen']),
             'is_active' => true,
+            'email_verified_at' => now(),
             'remember_token' => Str::random(10),
         ];
     }

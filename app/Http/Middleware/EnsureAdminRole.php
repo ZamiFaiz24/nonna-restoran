@@ -15,7 +15,7 @@ class EnsureAdminRole
     {
         $user = $request->user();
 
-        if ($user === null || $user->role !== 'admin') {
+        if ($user === null || ! $user->isActive() || $user->role !== 'admin') {
             abort(403);
         }
 

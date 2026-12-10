@@ -140,7 +140,7 @@
         });
     </script>
 
-    @vite('resources/js/app.js')
+    @vite('resources/js/public.js')
 
     @stack('scripts')
 </body>

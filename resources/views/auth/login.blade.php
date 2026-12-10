@@ -82,37 +82,57 @@
                             <h2 class="h3 mb-2">Masuk ke portal</h2>
                             <p class="text-soft mb-4">Gunakan akun staf yang diberikan admin restoran.</p>
 
-                            <form class="row g-3" data-demo-form novalidate>
+                            @if (session('status'))
+                                <div class="alert alert-success" role="status">
+                                    {{ session('status') }}
+                                </div>
+                            @endif
+
+                            @if ($errors->any())
+                                <div class="alert alert-danger" role="alert">
+                                    {{ $errors->first() }}
+                                </div>
+                            @endif
+
+                            <form class="row g-3" method="POST" action="{{ route('login') }}">
+                                @csrf
+
                                 <div class="col-12">
                                     <label class="form-label" for="login-email">Email</label>
-                                    <input class="form-control" id="login-email" name="email" type="email"
-                                        autocomplete="username" placeholder="nama@restoran.id" required>
+                                    <input class="form-control @error('email') is-invalid @enderror" id="login-email"
+                                        name="email" type="email" value="{{ old('email') }}"
+                                        autocomplete="username" placeholder="nama@restoran.id" required autofocus>
+                                    @error('email')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
 
                                 <div class="col-12">
                                     <label class="form-label" for="login-password">Kata sandi</label>
-                                    <input class="form-control" id="login-password" name="password" type="password"
-                                        autocomplete="current-password" placeholder="Masukkan kata sandi" required>
+                                    <input class="form-control @error('password') is-invalid @enderror" id="login-password"
+                                        name="password" type="password" autocomplete="current-password"
+                                        placeholder="Masukkan kata sandi" required>
+                                    @error('password')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
 
                                 <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2">
                                     <div class="form-check mb-0">
                                         <input class="form-check-input" id="login-remember" name="remember"
-                                            type="checkbox" checked>
+                                            type="checkbox" @checked(old('remember', true))>
                                         <label class="form-check-label small" for="login-remember">Ingat saya</label>
                                     </div>
-                                    <a class="small" href="{{ route('contact') }}">Butuh bantuan?</a>
+                                    <div class="d-flex flex-wrap gap-3">
+                                        @if (Route::has('password.request'))
+                                            <a class="small" href="{{ route('password.request') }}">Lupa kata sandi?</a>
+                                        @endif
+                                        <a class="small" href="{{ route('contact') }}">Butuh bantuan?</a>
+                                    </div>
                                 </div>
 
                                 <div class="col-12">
                                     <button class="btn btn-brand w-100 py-2" type="submit">Masuk</button>
-                                </div>
-
-                                <div class="col-12" data-form-success hidden>
-                                    <div class="alert alert-info mb-0" role="status">
-                                        Autentikasi staf belum aktif di versi demo ini. Halaman ini adalah
-                                        pratinjau tampilan portal.
-                                    </div>
                                 </div>
                             </form>
 
@@ -127,7 +147,7 @@
 
                     <p class="auth-note mb-0">
                         <i class="bi bi-info-circle" aria-hidden="true"></i>
-                        Versi demo — login staf belum terhubung ke panel.
+                        Akun staf dikelola oleh admin restoran.
                     </p>
                 </div>
 
