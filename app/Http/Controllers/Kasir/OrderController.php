@@ -16,7 +16,7 @@ class OrderController extends Controller
     {
         $orders = Order::query()
             ->with(['items', 'table'])
-            ->whereIn('status', ['pending', 'confirmed'])
+            ->whereIn('status', ['pending', 'confirmed', 'ready', 'completed'])
             ->orderByDesc('created_at')
             ->get();
 
