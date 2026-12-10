@@ -16,11 +16,21 @@ class OrderController extends Controller
     {
         $orders = Order::query()
             ->with(['items', 'table'])
-            ->whereIn('status', ['pending', 'confirmed', 'ready', 'completed'])
+            ->whereIn('status', ['pending', 'confirmed', 'preparing', 'ready', 'completed'])
+            ->orderByRaw("case status when 'pending' then 0 when 'confirmed' then 1 when 'preparing' then 2 when 'ready' then 3 else 4 end")
             ->orderByDesc('created_at')
             ->get();
 
-        return view('kasir.index', compact('orders'));
+        $stats = [
+            'pending' => $orders->where('status', 'pending')->count(),
+            'active' => $orders->whereIn('status', ['confirmed', 'preparing'])->count(),
+            'ready' => $orders->where('status', 'ready')->count(),
+            'unpaid' => $orders
+                ->filter(fn (Order $order): bool => $order->payment_status !== 'paid' && $order->status !== 'completed')
+                ->count(),
+        ];
+
+        return view('kasir.index', compact('orders', 'stats'));
     }
 
     public function confirm(Request $request, Order $order): RedirectResponse

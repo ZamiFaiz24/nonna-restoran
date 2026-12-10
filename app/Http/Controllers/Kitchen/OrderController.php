@@ -19,7 +19,15 @@ class OrderController extends Controller
             ->orderBy('confirmed_at')
             ->get();
 
-        return view('kitchen.index', compact('orders'));
+        $stats = [
+            'confirmed' => $orders->where('status', 'confirmed')->count(),
+            'preparing' => $orders->where('status', 'preparing')->count(),
+            'pending_items' => $orders->sum(
+                fn (Order $order): int => $order->items->where('status', '!=', 'ready')->count()
+            ),
+        ];
+
+        return view('kitchen.index', compact('orders', 'stats'));
     }
 
     public function start(Request $request, Order $order): RedirectResponse
