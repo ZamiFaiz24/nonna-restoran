@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\TableController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\BookingController;
+use App\Http\Controllers\Public\BookingStatusController;
 use App\Http\Controllers\Public\CartController;
 use App\Http\Controllers\Public\CheckoutController;
 use App\Http\Controllers\Kasir\OrderController;
@@ -154,6 +155,7 @@ Route::get('/order/{number}/status', [OrderStatusController::class, 'status'])->
 Route::get('/status', fn () => view('pages.status', ['order' => DemoOrder::get()]))->name('status');
 Route::get('/booking', [BookingController::class, 'create'])->name('booking');
 Route::post('/booking', [BookingController::class, 'store'])->name('booking.store');
+Route::get('/booking/{code}', [BookingStatusController::class, 'show'])->name('booking.show');
 Route::view('/contact', 'pages.contact')->name('contact');
 
 Route::get('/team', fn () => view('pages.team', [
