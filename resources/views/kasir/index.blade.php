@@ -98,7 +98,7 @@
     </style>
 @endpush
 
-@section('content')
+@section('body')
     <div class="kasir-page">
         <header class="kasir-head">
             <div>

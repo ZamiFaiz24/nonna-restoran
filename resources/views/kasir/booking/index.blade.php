@@ -2,7 +2,7 @@
 
 @section('title', 'Manajemen Booking')
 
-@section('content')
+@section('body')
     @php
         $statusLabels = [
             'pending' => 'Menunggu Persetujuan',

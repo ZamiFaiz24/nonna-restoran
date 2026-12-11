@@ -95,7 +95,7 @@
     </style>
 @endpush
 
-@section('content')
+@section('body')
     <div class="kitchen-page">
         <header class="kitchen-head">
             <div>

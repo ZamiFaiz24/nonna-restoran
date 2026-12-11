@@ -30,7 +30,7 @@
 </style>
 @endpush
 
-@section('content')
+@section('body')
     <div class="page-head">
         <div>
             <h1 class="page-title">Meja</h1>

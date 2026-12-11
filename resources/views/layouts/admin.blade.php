@@ -666,7 +666,7 @@
     @endif
 
     <main id="main-content" class="@yield('main-class')">
-        @yield('content')
+        @yield('body')
     </main>
 
     <script>
