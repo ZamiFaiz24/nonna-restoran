@@ -17,7 +17,7 @@ class BookingFactory extends Factory
         $time = fake()->randomElement(['09:00', '09:30', '10:00', '10:30', '11:00', '19:00', '19:30', '20:00', '20:30', '21:00']);
 
         return [
-            'code' => 'BK-' . date('ymd', strtotime($date)) . '-' . Str::upper(Str::random(3)),
+            'code' => 'BK-' . date('ymd', strtotime($date)) . '-' . str_pad((string) fake()->numberBetween(1, 999), 3, '0', STR_PAD_LEFT),
             'name' => fake()->name(),
             'phone' => fake()->phoneNumber(),
             'email' => fake()->optional()->safeEmail(),
