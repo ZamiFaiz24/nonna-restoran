@@ -11,6 +11,7 @@ use App\Http\Controllers\Public\BookingController;
 use App\Http\Controllers\Public\BookingStatusController;
 use App\Http\Controllers\Public\CartController;
 use App\Http\Controllers\Public\CheckoutController;
+use App\Http\Controllers\Kasir\BookingController as KasirBookingController;
 use App\Http\Controllers\Kasir\OrderController;
 use App\Http\Controllers\Kitchen\OrderController as KitchenOrderController;
 use App\Http\Controllers\Public\OrderStatusController;
@@ -194,6 +195,15 @@ Route::prefix('kasir')
         Route::post('/order/{order}/pay', [OrderController::class, 'pay'])->name('order.pay');
         Route::post('/order/{order}/cancel', [OrderController::class, 'cancel'])->name('order.cancel');
         Route::post('/order/{order}/complete', [OrderController::class, 'complete'])->name('order.complete');
+    });
+
+Route::prefix('kasir/booking')
+    ->middleware(['web', 'auth', EnsureKasirRole::class])
+    ->name('kasir.booking.')
+    ->group(function () {
+        Route::get('/', [KasirBookingController::class, 'index'])->name('index');
+        Route::post('/{booking}/approve', [KasirBookingController::class, 'approve'])->name('approve');
+        Route::post('/{booking}/reject', [KasirBookingController::class, 'reject'])->name('reject');
     });
 
 Route::prefix('kitchen')
