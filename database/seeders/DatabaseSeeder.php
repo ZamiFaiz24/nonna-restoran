@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             TableSeeder::class,
             MenuSeeder::class,
+            BookingSeeder::class,
         ]);
     }
 }
