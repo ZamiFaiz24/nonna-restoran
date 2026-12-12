@@ -17,15 +17,48 @@ class MenuController extends Controller
     /**
      * Display a listing of menus.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $menus = Menu::query()
-            ->with('category')
+        $search = $request->query('search');
+        $search = is_string($search) ? trim($search) : '';
+
+        $categorySlug = $request->query('category');
+        $categorySlug = is_string($categorySlug) ? trim($categorySlug) : '';
+
+        $categories = Category::query()
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get();
 
-        return view('admin.menus.index', compact('menus'));
+        $activeCategory = $categorySlug !== ''
+            ? $categories->firstWhere('slug', $categorySlug)
+            : null;
+
+        $menus = Menu::query()
+            ->with('category')
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('menus.name', 'ilike', "%{$search}%")
+                        ->orWhere('menus.description', 'ilike', "%{$search}%");
+                });
+            })
+            ->when($categorySlug !== '', function ($query) use ($categorySlug) {
+                $query->whereHas('category', fn ($query) => $query->where('slug', $categorySlug));
+            })
+            ->join('categories', 'categories.id', '=', 'menus.category_id')
+            ->orderBy('categories.sort_order')
+            ->orderBy('menus.sort_order')
+            ->orderBy('menus.name')
+            ->select('menus.*')
+            ->get();
+
+        return view('admin.menus.index', compact(
+            'menus',
+            'categories',
+            'search',
+            'categorySlug',
+            'activeCategory',
+        ));
     }
 
     /**
