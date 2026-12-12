@@ -63,6 +63,7 @@ class OrderController extends Controller
                 'amount' => $order->total,
                 'status' => 'paid',
                 'received_by' => auth()->id(),
+                'paid_at' => now(),
             ]);
         });
 

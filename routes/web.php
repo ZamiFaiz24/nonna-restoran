@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MenuController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TableController;
 use App\Http\Controllers\Admin\UserController;
@@ -13,6 +14,8 @@ use App\Http\Controllers\Public\CartController;
 use App\Http\Controllers\Public\CheckoutController;
 use App\Http\Controllers\Kasir\BookingController as KasirBookingController;
 use App\Http\Controllers\Kasir\OrderController;
+use App\Http\Controllers\Kasir\PaymentController;
+use App\Http\Controllers\Kitchen\HistoryController as KitchenHistoryController;
 use App\Http\Controllers\Kitchen\OrderController as KitchenOrderController;
 use App\Http\Controllers\Public\OrderStatusController;
 use App\Http\Middleware\EnsureAdminRole;
@@ -178,6 +181,7 @@ Route::prefix('admin')
     ->name('admin.')
     ->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('laporan', [ReportController::class, 'index'])->name('reports.index');
 
         Route::resource('categories', CategoryController::class)->except(['show']);
         Route::resource('menus', MenuController::class)->except(['show']);
@@ -191,6 +195,7 @@ Route::prefix('kasir')
     ->name('kasir.')
     ->group(function () {
         Route::get('/', [OrderController::class, 'index'])->name('index');
+        Route::get('pembayaran', [PaymentController::class, 'index'])->name('payments.index');
         Route::post('/order/{order}/confirm', [OrderController::class, 'confirm'])->name('order.confirm');
         Route::post('/order/{order}/pay', [OrderController::class, 'pay'])->name('order.pay');
         Route::post('/order/{order}/cancel', [OrderController::class, 'cancel'])->name('order.cancel');
@@ -211,6 +216,7 @@ Route::prefix('kitchen')
     ->name('kitchen.')
     ->group(function () {
         Route::get('/', [KitchenOrderController::class, 'index'])->name('index');
+        Route::get('riwayat', [KitchenHistoryController::class, 'index'])->name('history.index');
         Route::post('/order/{order}/start', [KitchenOrderController::class, 'start'])->name('order.start');
         Route::post('/order/{order}/item-ready/{item}', [KitchenOrderController::class, 'markItemReady'])->name('order.item-ready');
         Route::post('/order/{order}/ready', [KitchenOrderController::class, 'markOrderReady'])->name('order.ready');
