@@ -1,4 +1,4 @@
-# PRD — Restoran (Dine-in QR Ordering)
+# PRD — Nonna Trattoria (Dine-in QR Ordering)
 
 | Field | Nilai |
 | --- | --- |
@@ -10,9 +10,11 @@
 
 ## 1. Ringkasan
 
-Restoran adalah aplikasi web untuk restoran dine-in. Tamu memindai QR di meja, memilih menu, dan mengirim pesanan tanpa membuat akun. Pesanan masuk ke kasir untuk dikonfirmasi dan dibayar di tempat, sementara dapur melihat antrean dan menandai pesanan siap. Admin mengelola menu, meja, dan staf dari satu panel.
+Nonna Trattoria adalah aplikasi web untuk restoran dine-in. Tamu memindai QR di meja, memilih menu, dan mengirim pesanan tanpa membuat akun. Pesanan masuk ke kasir untuk dikonfirmasi dan dibayar di tempat, sementara dapur melihat antrean dan menandai pesanan siap. Admin mengelola menu, meja, dan staf dari satu panel.
 
 Project ini dibuat sebagai **portfolio / demo produk** yang terasa seperti aplikasi nyata: alur lengkap, data contoh, tampilan rapi, dan bisa dijalankan lokal.
+
+Catatan: nama brand final adalah **Nonna Trattoria**. Placeholder "Restoran" pada dokumen lama tidak lagi dipakai di UI. Status implementasi saat ini: M1-M4 selesai; M5 berikutnya.
 
 ### 1.1 Konteks Produk
 
@@ -21,7 +23,7 @@ Project ini dibuat sebagai **portfolio / demo produk** yang terasa seperti aplik
 | Jenis restoran | Trattoria Italia modern |
 | Positioning harga | Mid-range, Rp 45.000–145.000 per item |
 | Suasana | Hangat, akrab, rapi — bukan fine dining, bukan fast food |
-| Nama brand | TBD; UI memakai placeholder "Restoran" |
+| Nama brand | Nonna Trattoria |
 | Fokus menu | Antipasti, pasta, pizza, secondi, dolci |
 | Bahasa | Indonesia, dengan istilah menu Italia |
 
@@ -213,7 +215,7 @@ Format acceptance criteria: **Given** kondisi, **When** aksi, **Then** hasil.
 | # | Pertanyaan | Dampak | Target keputusan |
 | --- | --- | --- | --- |
 | OQ-01 | Payment gateway: Midtrans atau Xendit? | Fase 2 | Setelah MVP direview |
-| OQ-02 | Nama brand final (sekarang "Restoran") | UI & domain | Sebelum M1 |
+| OQ-02 | Nama brand final | UI & domain | Selesai - Nonna Trattoria |
 | OQ-03 | Perlu cetak struk fisik? | FR-15 | M3 |
 | OQ-04 | Target deploy (shared hosting / VPS / hanya lokal)? | Infrastruktur | Sebelum M5 |
 | OQ-05 | Update status: polling atau SSE/Reverb? | Arsitektur | M3 (default: polling) |

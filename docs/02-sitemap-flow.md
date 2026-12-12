@@ -18,6 +18,7 @@
 ├── /cart                  Keranjang
 ├── /checkout              Konfirmasi & kirim pesanan
 ├── /order/{nomor}         Status pesanan (akses pakai token)
+├── /status                Status demo (DemoOrder)
 ├── /booking               Form booking meja
 ├── /booking/{kode}        Status booking
 ├── /about                 Tentang
@@ -25,38 +26,37 @@
 ├── /team                  Tim
 ├── /testimonial           Testimoni
 ├── /contact               Kontak
-└── /login                 Redirect ke login staf (Filament)
+└── /login                 Login staf (Laravel Breeze)
 ```
 
 Catatan keputusan:
 - `/register` **dihapus** dari halaman publik (customer tidak punya akun di MVP). URL lama diarahkan ke `/login`.
 - Halaman company profile tetap ada karena bagian dari identitas restoran dan portfolio.
-- `/cart`, `/checkout`, `/order/*` tanpa sesi meja → redirect ke `/menu` dengan pesan "Scan QR di meja untuk memesan".
+- `/cart` dan `/checkout` tanpa sesi meja → redirect ke `/menu` dengan pesan "Scan QR di meja untuk memesan". Halaman `/order/*` memakai `access_token` untuk melihat status.
 
 ### 1.2 Halaman Staf
 
 ```
-/admin                     Filament panel — role: admin
+/admin                     Panel admin (Blade manual) — role: admin
 ├── Dashboard              Ringkasan hari ini
-├── Kategori               CRUD
+├── Pesanan                Lihat pesanan
+├── Booking                Approve / tolak booking
 ├── Menu                   CRUD + upload gambar
 ├── Meja                   CRUD + generate/unduh QR
-├── Booking                Approve / tolak
-├── Pesanan                Lihat semua (read-only + aksi terbatas)
-├── Pengguna               CRUD staf + role
-└── Pengaturan             Pajak, service, jam operasional, identitas
+├── Laporan                Laporan penjualan & pembayaran
+└── Profil                 Kategori, Pengguna, Pengaturan, Logout
 
-/kasir                     Filament panel — role: kasir (admin juga bisa)
+/kasir                     Panel kasir (Blade manual) — role: kasir (admin juga bisa)
 ├── Pesanan                Konfirmasi, tandai lunas, batalkan, selesaikan
-├── Pembayaran             Riwayat pembayaran hari ini
-├── Booking                Approve / tolak
-└── Meja                   Status meja (available/occupied/reserved)
+├── Booking                Approve / tolak booking
+└── Riwayat pembayaran     Histori transaksi kasir
 
-/kitchen                   Filament panel — role: kitchen (admin juga bisa)
-└── Antrean                Custom page: pesanan confirmed/preparing, polling 5 detik
+/kitchen                   Panel kitchen (Blade manual) — role: kitchen (admin juga bisa)
+├── Antrean                Pesanan confirmed/preparing, polling 5 detik
+└── Riwayat                Pesanan siap/selesai
 ```
 
-Catatan: ketiga panel staf memakai tabel `users` dan guard yang sama. Login tiap panel: `/admin/login`, `/kasir/login`, `/kitchen/login`.
+Catatan: ketiga panel staf memakai tabel `users` dan guard `web` yang sama. Login staf tunggal di `/login` (Laravel Breeze); akses panel dibatasi middleware `EnsureAdminRole`, `EnsureKasirRole`, dan `EnsureKitchenRole`. Navigasi memakai header atas + navbar horizontal per role.
 
 ## 2. Route & Nama Route
 
@@ -74,26 +74,36 @@ Catatan: ketiga panel staf memakai tabel `users` dan guard yang sama. Login tiap
 | GET | `/menu` | `menu` | web | Katalog |
 | GET | `/menu/{slug}` | `menu.show` | web | Detail menu |
 | GET | `/cart` | `cart` | `web`, `table.session` | Keranjang |
-| POST | `/cart/{menu}` | `cart.add` | `web`, `table.session` | Tambah item |
-| PATCH | `/cart/{menu}` | `cart.update` | `web`, `table.session` | Ubah qty |
-| DELETE | `/cart/{menu}` | `cart.remove` | `web`, `table.session` | Hapus item |
+| POST | `/cart/add/{menu}` | `cart.add` | `web`, `table.session` | Tambah item |
+| PATCH | `/cart/update/{menu}` | `cart.update` | `web`, `table.session` | Ubah qty |
+| DELETE | `/cart/remove/{menu}` | `cart.remove` | `web`, `table.session` | Hapus item |
 | GET | `/checkout` | `checkout` | `web`, `table.session` | Form checkout |
 | POST | `/checkout` | `checkout.store` | `web`, `table.session`, `throttle:10,1` | Buat pesanan |
-| GET | `/order/{order:number}` | `order.show` | `web` | Status pesanan (token di query) |
-| GET | `/order/{order:number}/status` | `order.status` | `web` | JSON polling status |
+| GET | `/order/{number}` | `order.show` | `web` | Status pesanan (token di query) |
+| GET | `/order/{number}/status` | `order.status` | `web` | JSON polling status |
+| GET | `/status` | `status` | web | Status demo memakai `DemoOrder` |
 | GET | `/booking` | `booking` | web | Form booking |
-| POST | `/booking` | `booking.store` | `web`, `throttle:5,1` | Simpan booking |
+| POST | `/booking` | `booking.store` | `web` | Simpan booking |
 | GET | `/booking/{code}` | `booking.show` | web | Status booking |
-| GET | `/login` | `login` | web | Redirect login staf |
+| GET | `/login` | `login` | web | Login staf (Breeze) |
 | GET | `/register` | — | web | Redirect `/login` |
 
 ### 2.2 Staf
 
 | URI | Akses | Keterangan |
 | --- | --- | --- |
-| `/admin/*` | role `admin` | Filament panel admin |
-| `/kasir/*` | role `kasir`, `admin` | Filament panel kasir |
-| `/kitchen/*` | role `kitchen`, `admin` | Filament panel kitchen (custom page antrean) |
+| `/admin` | role `admin` | Dashboard admin |
+| `/admin/categories` | role `admin` | CRUD kategori |
+| `/admin/menus` | role `admin` | CRUD menu |
+| `/admin/tables` | role `admin` | CRUD meja + QR |
+| `/admin/users` | role `admin` | CRUD staf |
+| `/admin/settings` | role `admin` | Pengaturan |
+| `/admin/laporan` | role `admin` | Laporan penjualan & pembayaran |
+| `/kasir` | role `kasir`, `admin` | Panel pesanan kasir |
+| `/kasir/booking` | role `kasir`, `admin` | Approve / tolak booking |
+| `/kasir/pembayaran` | role `kasir`, `admin` | Riwayat pembayaran |
+| `/kitchen` | role `kitchen`, `admin` | Antrean kitchen |
+| `/kitchen/riwayat` | role `kitchen`, `admin` | Riwayat pesanan dapur |
 
 ## 3. Alur
 
@@ -164,7 +174,7 @@ flowchart TD
 
 ## 4. Inventaris Halaman
 
-| Halaman | Kondisi sekarang | Target M1 (redesign) | Fitur baru |
+| Halaman | Kondisi awal | Target M1 (redesign) | Fitur baru |
 | --- | --- | --- | --- |
 | Home | Template Bootstrap | Redesign mobile-first | CTA "Lihat Menu", info jam buka |
 | About | Template | Redesign | — |
@@ -179,10 +189,12 @@ flowchart TD
 | Status pesanan | **Belum ada** | Baru | Stepper status + polling |
 | Booking | Template statis | Redesign | Form + validasi + kode booking |
 | Status booking | **Belum ada** | Baru | Status + detail |
-| Login/Register | Template statis | Dihapus/dialihkan | Login staf via Filament |
-| Admin panel | **Belum ada** | Filament | CRUD + dashboard |
-| Kasir panel | **Belum ada** | Filament | Aksi pesanan |
-| Kitchen display | **Belum ada** | Filament custom page | Antrean + polling |
+| Login/Register | Template statis | Dihapus/dialihkan | Login staf via Breeze |
+| Admin panel | **Belum ada** | Blade manual | CRUD + dashboard |
+| Kasir panel | **Belum ada** | Blade manual | Aksi pesanan |
+| Kitchen display | **Belum ada** | Blade + polling | Antrean + polling |
+
+Status akhir M1-M4: seluruh halaman di atas sudah diimplementasikan. Panel staf memakai Blade manual (bukan Filament); `/admin/laporan`, `/kasir/pembayaran`, dan `/kitchen/riwayat` ditambahkan setelah M4.
 
 ## 5. Navigasi
 
@@ -194,5 +206,10 @@ flowchart TD
 
 ### Staf
 
-- Filament: sidebar standar, dikelompokkan per modul.
-- Kitchen: panel Filament dengan satu halaman (sidebar minimal), header berisi jam, jumlah antrean, dan indikator sinkronisasi.
+- Panel staf memakai header atas: logo, search, notifikasi, dan dropdown profil.
+- Navigasi horizontal per role:
+  - **Admin:** Dashboard, Pesanan, Booking, Menu, Meja, Laporan. Dropdown profil: Kategori, Pengguna, Pengaturan, Logout.
+  - **Kasir:** Pesanan, Booking, Riwayat pembayaran. Dropdown profil: Logout.
+  - **Kitchen:** Antrean, Riwayat. Dropdown profil: Logout.
+- Active state navbar mengikuti route saat ini; navbar dapat di-scroll horizontal bila item banyak.
+- Kitchen memakai halaman Blade penuh dengan polling 5 detik, bukan sidebar Filament.
