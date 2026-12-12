@@ -2,9 +2,11 @@
     <nav class="navbar navbar-expand-lg">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center gap-2 p-0" href="{{ route('home') }}">
-                <span class="brand-mark">R</span>
+                <img class="brand-mark" src="{{ asset('img/logo/nonna-trattoria-mark-sm.png') }}" alt=""
+                    width="44" height="44" decoding="async"
+                    style="display:block;width:44px;height:44px;object-fit:contain;border-radius:0;background:transparent;flex:0 0 auto;">
                 <span class="brand-text">
-                    <span class="brand-name">{{ config('app.name', 'Restoran') }}</span>
+                    <span class="brand-name">Nonna</span>
                     <span class="brand-sub">Trattoria</span>
                 </span>
             </a>

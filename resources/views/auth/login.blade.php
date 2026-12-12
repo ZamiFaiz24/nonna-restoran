@@ -13,11 +13,9 @@
                     height="800" fetchpriority="high" decoding="async">
 
                 <a class="auth-brand" href="{{ route('home') }}">
-                    <span class="brand-mark">R</span>
-                    <span class="brand-text">
-                        <span class="brand-name text-white">{{ config('app.name', 'Restoran') }}</span>
-                        <span class="brand-sub text-white-50">Trattoria</span>
-                    </span>
+                    <img class="auth-brand__logo" src="{{ asset('img/logo/nonna-trattoria-logo-white-sm.png') }}"
+                        alt="Nonna Trattoria" width="480" height="192" decoding="async"
+                        style="display:block;width:240px;max-width:100%;height:auto;">
                 </a>
 
                 <div class="auth-aside-body">
@@ -61,9 +59,11 @@
             <div class="col-lg-6 auth-main">
                 <div class="auth-topbar">
                     <a class="auth-mobile-brand d-lg-none" href="{{ route('home') }}">
-                        <span class="brand-mark">R</span>
+                        <img class="brand-mark" src="{{ asset('img/logo/nonna-trattoria-mark-sm.png') }}" alt=""
+                            width="44" height="44" decoding="async"
+                            style="display:block;width:44px;height:44px;object-fit:contain;border-radius:0;background:transparent;flex:0 0 auto;">
                         <span class="brand-text">
-                            <span class="brand-name">{{ config('app.name', 'Restoran') }}</span>
+                            <span class="brand-name">Nonna</span>
                             <span class="brand-sub">Trattoria</span>
                         </span>
                     </a>
@@ -152,7 +152,7 @@
                 </div>
 
                 <p class="auth-foot mb-0">
-                    &copy; {{ date('Y') }} {{ config('app.name', 'Restoran') }}
+                    &copy; {{ date('Y') }} {{ config('app.name', 'Nonna Trattoria') }}
                 </p>
             </div>
         </div>

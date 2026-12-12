@@ -8,7 +8,8 @@
     <title>@yield('title', 'Home') - {{ config('app.name') }}</title>
     <meta name="description" content="@yield('description', 'Trattoria modern: pasta, pizza, dan cerita di meja.')">
 
-    <link rel="icon" href="{{ asset('favicon.ico') }}">
+    <link rel="icon" type="image/png" href="{{ asset('img/logo/nonna-trattoria-favicon.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('img/logo/nonna-trattoria-touch-icon.png') }}">
 
     @stack('head')
 
