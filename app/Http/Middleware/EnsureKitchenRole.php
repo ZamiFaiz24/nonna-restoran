@@ -19,7 +19,7 @@ class EnsureKitchenRole
 
         $role = $user->role instanceof UserRole ? $user->role->value : $user->role;
 
-        if (! in_array($role, [UserRole::Admin->value, UserRole::Kitchen->value], true)) {
+        if ($role !== UserRole::Kitchen->value) {
             abort(403);
         }
 

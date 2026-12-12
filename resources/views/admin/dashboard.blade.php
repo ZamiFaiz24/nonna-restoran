@@ -20,6 +20,16 @@
         </article>
 
         <article class="stat-card">
+            <p class="stat-card__label">Pesanan Aktif</p>
+            <p class="stat-card__value">{{ number_format($stats['active_orders'], 0, ',', '.') }}</p>
+        </article>
+
+        <article class="stat-card">
+            <p class="stat-card__label">Booking Pending</p>
+            <p class="stat-card__value">{{ number_format($stats['pending_bookings'], 0, ',', '.') }}</p>
+        </article>
+
+        <article class="stat-card">
             <p class="stat-card__label">Lunas</p>
             <p class="stat-card__value">{{ number_format($stats['paid_orders'], 0, ',', '.') }}</p>
         </article>

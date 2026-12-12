@@ -2,40 +2,47 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\ResolvesDateRange;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ReportController extends Controller
 {
+    use ResolvesDateRange;
+
+    private const GROUPS = [
+        'daily' => 'Harian',
+        'weekly' => 'Mingguan',
+        'monthly' => 'Bulanan',
+    ];
+
+    private const PERIOD_OPTIONS = [
+        'today' => 'Hari Ini',
+        '7d' => '7 Hari',
+        'month' => 'Bulan Ini',
+        'last_month' => 'Bulan Lalu',
+    ];
+
     /**
      * Show sales and payment reports for the selected date range.
      */
     public function index(Request $request): View
     {
+        [$from, $to, $period] = $this->resolveDateRange($request);
+
         $validated = $request->validate([
-            'from' => ['nullable', 'date'],
-            'to' => ['nullable', 'date'],
+            'group' => ['nullable', Rule::in(['daily', 'weekly', 'monthly'])],
         ]);
 
-        $from = isset($validated['from'])
-            ? Carbon::parse($validated['from'])->startOfDay()
-            : now()->startOfMonth();
-
-        $to = isset($validated['to'])
-            ? Carbon::parse($validated['to'])->endOfDay()
-            : now()->endOfDay();
-
-        if ($from->greaterThan($to)) {
-            $start = $to->copy()->startOfDay();
-            $end = $from->copy()->endOfDay();
-
-            $from = $start;
-            $to = $end;
-        }
+        $rangeDays = (int) $from->diffInDays($to) + 1;
+        $defaultGroup = $rangeDays <= 31 ? 'daily' : ($rangeDays <= 92 ? 'weekly' : 'monthly');
+        $group = $validated['group'] ?? $defaultGroup;
+        $groupLabel = self::GROUPS[$group];
 
         $orders = Order::query()
             ->whereBetween('created_at', [$from, $to])
@@ -54,10 +61,37 @@ class ReportController extends Controller
         ];
 
         $daily = $orders
-            ->groupBy(fn (Order $order): string => $order->created_at->format('Y-m-d'))
-            ->map(function ($dayOrders, string $date): array {
+            ->groupBy(function (Order $order) use ($group): string {
+                return match ($group) {
+                    'weekly' => $order->created_at->copy()->startOfWeek()->toDateString(),
+                    'monthly' => $order->created_at->copy()->startOfMonth()->toDateString(),
+                    default => $order->created_at->toDateString(),
+                };
+            })
+            ->map(function ($dayOrders, string $date) use ($group): array {
+                $periodStart = Carbon::parse($date);
+                $periodEnd = match ($group) {
+                    'weekly' => $periodStart->copy()->endOfWeek(),
+                    'monthly' => $periodStart->copy()->endOfMonth(),
+                    default => $periodStart->copy()->endOfDay(),
+                };
+
+                $label = match ($group) {
+                    'weekly' => 'Minggu '.$periodStart->format('d M Y'),
+                    'monthly' => $periodStart->translatedFormat('F Y'),
+                    default => $periodStart->format('d M Y'),
+                };
+
+                $sub = match ($group) {
+                    'weekly' => $periodStart->format('d M').' – '.$periodEnd->format('d M Y'),
+                    'monthly' => 'Rekap bulanan',
+                    default => $periodStart->translatedFormat('l'),
+                };
+
                 return [
-                    'date' => Carbon::parse($date),
+                    'date' => $periodStart,
+                    'label' => $label,
+                    'sub' => $sub,
                     'orders' => $dayOrders->count(),
                     'paid' => $dayOrders->where('payment_status', 'paid')->count(),
                     'revenue' => (int) $dayOrders->where('payment_status', 'paid')->sum('total'),
@@ -85,6 +119,11 @@ class ReportController extends Controller
         return view('admin.reports.index', [
             'from' => $from,
             'to' => $to,
+            'period' => $period,
+            'periodOptions' => self::PERIOD_OPTIONS,
+            'group' => $group,
+            'groups' => self::GROUPS,
+            'groupLabel' => $groupLabel,
             'stats' => $stats,
             'daily' => $daily,
             'paymentBreakdown' => $paymentBreakdown,

@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\BookingMonitoringController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MenuController;
+use App\Http\Controllers\Admin\OrderMonitoringController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TableController;
@@ -182,6 +184,10 @@ Route::prefix('admin')
     ->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('laporan', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('orders', [OrderMonitoringController::class, 'index'])->name('orders.index');
+        Route::get('orders/{order}', [OrderMonitoringController::class, 'show'])->name('orders.show');
+        Route::get('bookings', [BookingMonitoringController::class, 'index'])->name('bookings.index');
+        Route::get('bookings/{booking}', [BookingMonitoringController::class, 'show'])->name('bookings.show');
 
         Route::resource('categories', CategoryController::class)->except(['show']);
         Route::resource('menus', MenuController::class)->except(['show']);

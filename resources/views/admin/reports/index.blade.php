@@ -29,6 +29,14 @@
         .rep-btn--brand:hover{background:var(--brand-strong)}
         .rep-btn--ghost{border-color:var(--line-strong);background:#FFFFFF;color:var(--ink)}
         .rep-btn--ghost:hover{background:var(--surface-muted)}
+        .rep-presets{display:flex;flex-wrap:wrap;gap:.4rem}
+        .rep-preset{display:inline-flex;align-items:center;padding:.38rem .7rem;border:1px solid var(--line-strong);border-radius:999px;background:#FFFFFF;color:var(--ink);font-size:.72rem;font-weight:800;text-decoration:none;white-space:nowrap;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+        .rep-preset:hover{background:var(--surface-muted)}
+        .rep-preset.is-active{border-color:var(--brand);background:var(--brand);color:#FFFFFF}
+        .rep-groups{display:flex;flex-wrap:wrap;gap:.35rem}
+        .rep-group{display:inline-flex;align-items:center;padding:.35rem .65rem;border:1px solid var(--line-strong);border-radius:8px;background:#FFFFFF;color:var(--ink);font-size:.72rem;font-weight:800;text-decoration:none;white-space:nowrap}
+        .rep-group:hover{background:var(--surface-muted)}
+        .rep-group.is-active{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-strong)}
         .rep-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.85rem}
         .rep-stat{padding:1rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:#FFFFFF}
         .rep-stat--brand{border-color:#F0D6C8;background:var(--brand-soft)}
@@ -87,6 +95,9 @@
             </div>
 
             <form method="GET" action="{{ route('admin.reports.index') }}" class="rep-filter">
+                <input type="hidden" name="period" value="custom">
+                <input type="hidden" name="group" value="{{ $group }}">
+
                 <label>
                     Dari tanggal
                     <input type="date" name="from" value="{{ $from->format('Y-m-d') }}">
@@ -101,6 +112,19 @@
                 <a href="{{ route('admin.reports.index') }}" class="rep-btn rep-btn--ghost">Reset</a>
             </form>
         </header>
+
+        <div class="rep-presets" aria-label="Preset periode laporan">
+            @php
+                $presetQuery = request()->except(['period', 'from', 'to', 'page']);
+            @endphp
+
+            @foreach ($periodOptions as $key => $label)
+                <a href="{{ route('admin.reports.index', array_merge($presetQuery, ['period' => $key])) }}"
+                   class="rep-preset {{ $period === $key ? 'is-active' : '' }}">
+                    {{ $label }}
+                </a>
+            @endforeach
+        </div>
 
         @if ($errors->any())
             <div class="rep-alert">
@@ -140,10 +164,25 @@
         </section>
 
         <div class="rep-grid">
-            <section class="rep-card" aria-label="Rekap harian">
+            <section class="rep-card" aria-label="Rekap {{ strtolower($groupLabel) }}">
                 <div class="rep-card__head">
-                    <h2>Rekap Harian</h2>
-                    <span>{{ $daily->count() }} hari tercatat</span>
+                    <div>
+                        <h2>Rekap {{ $groupLabel }}</h2>
+                        <span>{{ $daily->count() }} periode tercatat</span>
+                    </div>
+
+                    <div class="rep-groups" aria-label="Kelompok laporan">
+                        @php
+                            $groupQuery = request()->except(['group', 'page']);
+                        @endphp
+
+                        @foreach ($groups as $key => $label)
+                            <a href="{{ route('admin.reports.index', array_merge($groupQuery, ['group' => $key])) }}"
+                               class="rep-group {{ $group === $key ? 'is-active' : '' }}">
+                                {{ $label }}
+                            </a>
+                        @endforeach
+                    </div>
                 </div>
 
                 @if ($daily->isEmpty())
@@ -153,7 +192,7 @@
                         <table class="rep-table">
                             <thead>
                                 <tr>
-                                    <th scope="col">Tanggal</th>
+                                    <th scope="col">Periode</th>
                                     <th scope="col" class="is-num">Pesanan</th>
                                     <th scope="col" class="is-num">Lunas</th>
                                     <th scope="col">Pendapatan</th>
@@ -164,8 +203,8 @@
                                     <tr>
                                         <td>
                                             <div class="rep-day">
-                                                <strong>{{ $day['date']->format('d M Y') }}</strong>
-                                                <span>{{ $day['date']->translatedFormat('l') }}</span>
+                                                <strong>{{ $day['label'] }}</strong>
+                                                <span>{{ $day['sub'] }}</span>
                                             </div>
                                         </td>
                                         <td class="is-num">{{ number_format($day['orders'], 0, ',', '.') }}</td>

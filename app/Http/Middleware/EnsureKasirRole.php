@@ -19,7 +19,7 @@ class EnsureKasirRole
 
         $role = $user->role instanceof UserRole ? $user->role->value : $user->role;
 
-        if (! in_array($role, [UserRole::Admin->value, UserRole::Kasir->value], true)) {
+        if ($role !== UserRole::Kasir->value) {
             abort(403);
         }
 

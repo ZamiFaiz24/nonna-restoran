@@ -17,11 +17,13 @@
 
     $navigation = [
         ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'pattern' => 'admin.dashboard', 'roles' => ['admin']],
-        ['label' => 'Pesanan', 'route' => 'kasir.index', 'pattern' => 'kasir.index', 'roles' => ['admin', 'kasir']],
-        ['label' => 'Booking', 'route' => 'kasir.booking.index', 'pattern' => 'kasir.booking.*', 'roles' => ['admin', 'kasir']],
+        ['label' => 'Monitoring Pesanan', 'route' => 'admin.orders.index', 'pattern' => 'admin.orders.*', 'roles' => ['admin']],
+        ['label' => 'Monitoring Booking', 'route' => 'admin.bookings.index', 'pattern' => 'admin.bookings.*', 'roles' => ['admin']],
         ['label' => 'Menu', 'route' => 'admin.menus.index', 'pattern' => 'admin.menus.*', 'roles' => ['admin']],
         ['label' => 'Meja', 'route' => 'admin.tables.index', 'pattern' => 'admin.tables.*', 'roles' => ['admin']],
         ['label' => 'Laporan', 'route' => 'admin.reports.index', 'pattern' => 'admin.reports.*', 'roles' => ['admin']],
+        ['label' => 'Pesanan', 'route' => 'kasir.index', 'pattern' => 'kasir.index', 'roles' => ['kasir']],
+        ['label' => 'Booking', 'route' => 'kasir.booking.index', 'pattern' => 'kasir.booking.*', 'roles' => ['kasir']],
         ['label' => 'Riwayat pembayaran', 'route' => 'kasir.payments.index', 'pattern' => 'kasir.payments.*', 'roles' => ['kasir']],
         ['label' => 'Antrean', 'route' => 'kitchen.index', 'pattern' => 'kitchen.index', 'roles' => ['kitchen']],
         ['label' => 'Riwayat', 'route' => 'kitchen.history.index', 'pattern' => 'kitchen.history.*', 'roles' => ['kitchen']],
