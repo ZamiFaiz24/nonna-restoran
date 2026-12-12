@@ -4,8 +4,6 @@
 
 @section('body-class', 'body--kitchen')
 
-@section('main-class', 'main--wide')
-
 @push('head')
     <style>
         .kitchen-page{display:flex;flex-direction:column;gap:1.25rem}

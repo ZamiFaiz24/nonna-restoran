@@ -33,18 +33,6 @@
             </div>
         </div>
 
-        @if (session('success'))
-            <div class="kb-alert kb-alert--success" role="status">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        @if (session('error'))
-            <div class="kb-alert kb-alert--danger" role="alert">
-                {{ session('error') }}
-            </div>
-        @endif
-
         @if ($errors->any())
             <div class="kb-alert kb-alert--danger" role="alert">
                 <strong>Periksa kembali data yang dikirim.</strong>

@@ -5,7 +5,7 @@
     $roleLabel = match ($currentRole) {
         'admin' => 'Admin',
         'kasir' => 'Kasir',
-        'kitchen' => 'Dapur',
+        'kitchen' => 'Kitchen',
         default => $currentRole ? ucfirst($currentRole) : 'Pengguna',
     };
 
@@ -14,6 +14,18 @@
         'kitchen' => route('kitchen.index'),
         default => route('admin.dashboard'),
     };
+
+    $navigation = [
+        ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'pattern' => 'admin.dashboard', 'roles' => ['admin']],
+        ['label' => 'Pesanan', 'route' => 'kasir.index', 'pattern' => 'kasir.index', 'roles' => ['admin', 'kasir']],
+        ['label' => 'Booking', 'route' => 'kasir.booking.index', 'pattern' => 'kasir.booking.*', 'roles' => ['admin', 'kasir']],
+        ['label' => 'Menu', 'route' => 'admin.menus.index', 'pattern' => 'admin.menus.*', 'roles' => ['admin']],
+        ['label' => 'Meja', 'route' => 'admin.tables.index', 'pattern' => 'admin.tables.*', 'roles' => ['admin']],
+        ['label' => 'Laporan', 'route' => 'admin.reports.index', 'pattern' => 'admin.reports.*', 'roles' => ['admin']],
+        ['label' => 'Riwayat pembayaran', 'route' => 'kasir.payments.index', 'pattern' => 'kasir.payments.*', 'roles' => ['kasir']],
+        ['label' => 'Antrean', 'route' => 'kitchen.index', 'pattern' => 'kitchen.index', 'roles' => ['kitchen']],
+        ['label' => 'Riwayat', 'route' => 'kitchen.history.index', 'pattern' => 'kitchen.history.*', 'roles' => ['kitchen']],
+    ];
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -21,10 +33,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', $roleLabel) &middot; Restoran</title>
+    <title>@yield('title', $roleLabel) &middot; {{ config('app.name', 'Nonna Trattoria') }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('img/logo/nonna-trattoria-favicon.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('img/logo/nonna-trattoria-touch-icon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
             --canvas: #FAF7F2;
@@ -37,7 +51,7 @@
             --basil: #15803D;
             --gold: #CA8A04;
             --muted: #78716C;
-            --line: #ECE7DF;
+            --line: #E7E5E4;
             --line-strong: #DFD7CC;
         }
 
@@ -87,21 +101,35 @@
         }
 
         .admin-brand__mark {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 36px;
-            height: 36px;
-            border-radius: 11px;
-            background: linear-gradient(135deg, var(--brand), #EA580C);
-            box-shadow: 0 6px 16px rgba(194, 65, 12, .28);
-            color: #FFFFFF;
-            font-size: .95rem;
-            font-weight: 800;
+            display: block;
+            flex: 0 0 auto;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: contain;
         }
 
         .admin-brand__text {
-            line-height: 1.1;
+            display: flex;
+            flex-direction: column;
+            line-height: 1;
+        }
+
+        .admin-brand__name {
+            font-family: "Fraunces", Georgia, "Times New Roman", serif;
+            font-size: 1.15rem;
+            font-weight: 600;
+            letter-spacing: -.015em;
+        }
+
+        .admin-brand__sub {
+            margin-top: .18rem;
+            font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            font-size: .55rem;
+            font-weight: 600;
+            letter-spacing: .24em;
+            text-transform: uppercase;
+            color: var(--muted);
         }
 
         .admin-search {
@@ -176,6 +204,80 @@
             border: 1px solid #FFFFFF;
             border-radius: 50%;
             background-color: var(--brand);
+        }
+
+        .admin-profile {
+            position: relative;
+        }
+
+        .admin-profile__summary {
+            cursor: pointer;
+            list-style: none;
+        }
+
+        .admin-profile__summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .admin-profile__chevron {
+            flex: 0 0 auto;
+            color: var(--muted);
+            transition: transform .15s ease;
+        }
+
+        .admin-profile[open] .admin-profile__chevron {
+            transform: rotate(180deg);
+        }
+
+        .admin-profile__menu {
+            position: absolute;
+            top: calc(100% + .55rem);
+            right: 0;
+            z-index: 50;
+            width: 13rem;
+            overflow: hidden;
+            padding: .4rem;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background-color: #FFFFFF;
+            box-shadow: 0 18px 40px rgba(28, 25, 23, .12);
+        }
+
+        .admin-profile__link {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: .55rem .7rem;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--ink);
+            font: inherit;
+            font-size: .8rem;
+            font-weight: 600;
+            text-align: left;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color .15s ease, color .15s ease;
+        }
+
+        .admin-profile__link:hover {
+            background-color: var(--surface-muted);
+            color: var(--brand);
+        }
+
+        .admin-profile__link--danger {
+            color: var(--brand);
+        }
+
+        .admin-profile__divider {
+            height: 1px;
+            margin: .35rem .2rem;
+            background-color: var(--line);
+        }
+
+        .admin-profile__logout-form {
+            margin: 0;
         }
 
         .admin-user {
@@ -280,6 +382,12 @@
             color: var(--brand);
         }
 
+        .admin-nav__link.is-disabled {
+            color: var(--muted);
+            cursor: default;
+            opacity: .55;
+        }
+
         main {
             flex: 1 0 auto;
             width: calc(100% - 2.5rem);
@@ -376,15 +484,10 @@
         }
 
         .flash-stack {
-            position: fixed;
-            top: 7.5rem;
-            right: 1.25rem;
-            z-index: 60;
             display: flex;
             flex-direction: column;
             gap: .5rem;
-            width: min(380px, calc(100vw - 2rem));
-            pointer-events: none;
+            margin-bottom: 1.25rem;
         }
 
         .flash-alert {
@@ -440,11 +543,6 @@
             opacity: 1;
         }
 
-        .body--kitchen .admin-search,
-        .body--kitchen .admin-notif {
-            display: none;
-        }
-
         .body--kitchen .admin-actions {
             margin-left: auto;
         }
@@ -483,10 +581,6 @@
                 padding: 0 1.25rem;
             }
 
-            .flash-stack {
-                top: 10.5rem;
-            }
-
             main,
             main.main--wide {
                 width: calc(100% - 1.75rem);
@@ -495,24 +589,17 @@
         }
 
         @media (max-width: 640px) {
-            .admin-brand__text {
+            .admin-brand__name {
                 font-size: 1rem;
+            }
+
+            .admin-brand__sub {
+                font-size: .5rem;
+                letter-spacing: .2em;
             }
 
             .admin-user__meta {
                 display: none;
-            }
-
-            .admin-icon-btn {
-                display: none;
-            }
-
-            .admin-logout span {
-                display: none;
-            }
-
-            .admin-logout {
-                padding: .5rem .6rem;
             }
 
             main,
@@ -520,11 +607,6 @@
                 width: calc(100% - 1.5rem);
                 margin: .85rem auto 1.25rem;
                 padding: 0 0 1.25rem;
-            }
-
-            .flash-stack {
-                top: 9.5rem;
-                right: .75rem;
             }
 
             .page-head h1 {
@@ -561,111 +643,119 @@
     <header class="site-header">
         <div class="admin-header__top">
             <a class="admin-brand" href="{{ $homeUrl }}">
-                <span class="admin-brand__mark" aria-hidden="true">R</span>
-                <span class="admin-brand__text">Restoran</span>
+                <img class="admin-brand__mark" src="{{ asset('img/logo/nonna-trattoria-mark-sm.png') }}" alt=""
+                    width="38" height="38" decoding="async">
+                <span class="admin-brand__text">
+                    <span class="admin-brand__name">Nonna</span>
+                    <span class="admin-brand__sub">Trattoria</span>
+                </span>
             </a>
 
-            <div class="admin-search" role="search">
+            <form method="GET" class="admin-search" role="search">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="11" cy="11" r="7"/>
                     <path d="m20 20-3.2-3.2"/>
                 </svg>
                 <input type="search"
-                       placeholder="Cari pesanan, meja, atau pelanggan..."
+                       name="search"
+                       value="{{ is_string(request('search')) ? request('search') : '' }}"
+                       placeholder="@yield('search-placeholder', 'Cari pesanan, meja, atau pelanggan...')"
                        aria-label="Pencarian"
                        autocomplete="off"
                        spellcheck="false"
                        enterkeyhint="search">
-            </div>
+            </form>
 
             <div class="admin-actions">
                 <button type="button"
                         class="admin-icon-btn admin-notif"
                         aria-label="Notifikasi"
-                        title="Belum ada notifikasi baru">
+                        title="Notifikasi">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M18 8a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6"/>
                         <path d="M13.7 20a2 2 0 0 1-3.4 0"/>
                     </svg>
-                    <span class="admin-icon-btn__dot" aria-hidden="true"></span>
                 </button>
 
-                <div class="admin-user">
-                    <span class="admin-user__avatar" aria-hidden="true">
-                        {{ mb_substr($currentUser?->name ?? 'U', 0, 1) }}
-                    </span>
-                    <span class="admin-user__meta">
-                        <span class="admin-user__name">{{ $currentUser?->name ?? 'Pengguna' }}</span>
-                        <span class="admin-user__role">{{ $roleLabel }}</span>
-                    </span>
-                </div>
-
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="admin-logout">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                            <path d="m16 17 5-5-5-5"/>
-                            <path d="M21 12H9"/>
+                <details class="admin-profile">
+                    <summary class="admin-user admin-profile__summary">
+                        <span class="admin-user__avatar" aria-hidden="true">
+                            {{ mb_strtoupper(mb_substr($currentUser?->name ?? 'U', 0, 1)) }}
+                        </span>
+                        <span class="admin-user__meta">
+                            <span class="admin-user__name">{{ $currentUser?->name ?? 'Pengguna' }}</span>
+                            <span class="admin-user__role">{{ $roleLabel }}</span>
+                        </span>
+                        <svg class="admin-profile__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m6 9 6 6 6-6"/>
                         </svg>
-                        <span>Keluar</span>
-                    </button>
-                </form>
+                    </summary>
+
+                    <div class="admin-profile__menu">
+                        @if ($currentRole === 'admin')
+                            <a href="{{ route('admin.categories.index') }}" class="admin-profile__link">
+                                Kategori
+                            </a>
+                            <a href="{{ route('admin.users.index') }}" class="admin-profile__link">
+                                Pengguna
+                            </a>
+                            <a href="{{ route('admin.settings.index') }}" class="admin-profile__link">
+                                Pengaturan
+                            </a>
+                            <div class="admin-profile__divider" aria-hidden="true"></div>
+                        @endif
+
+                        <form method="POST" action="{{ route('logout') }}" class="admin-profile__logout-form">
+                            @csrf
+                            <button type="submit" class="admin-profile__link admin-profile__link--danger">
+                                Logout
+                            </button>
+                        </form>
+                    </div>
+                </details>
             </div>
         </div>
 
         <nav class="admin-nav" aria-label="Navigasi panel">
-            @if ($currentRole === 'admin')
-                <a class="admin-nav__link {{ request()->routeIs('admin.dashboard') ? 'is-active' : '' }}"
-                   href="{{ route('admin.dashboard') }}"
-                   @if (request()->routeIs('admin.dashboard')) aria-current="page" @endif>
-                    Dashboard
-                </a>
-                <a class="admin-nav__link {{ request()->routeIs('kasir.*') ? 'is-active' : '' }}"
-                   href="{{ route('kasir.index') }}"
-                   @if (request()->routeIs('kasir.*')) aria-current="page" @endif>
-                    Kasir
-                </a>
-                <a class="admin-nav__link {{ request()->routeIs('kitchen.*') ? 'is-active' : '' }}"
-                   href="{{ route('kitchen.index') }}"
-                   @if (request()->routeIs('kitchen.*')) aria-current="page" @endif>
-                    Dapur
-                </a>
-            @elseif ($currentRole === 'kasir')
-                <a class="admin-nav__link {{ request()->routeIs('kasir.*') ? 'is-active' : '' }}"
-                   href="{{ route('kasir.index') }}"
-                   aria-current="page">
-                    Kasir
-                </a>
-            @elseif ($currentRole === 'kitchen')
-                <a class="admin-nav__link {{ request()->routeIs('kitchen.*') ? 'is-active' : '' }}"
-                   href="{{ route('kitchen.index') }}"
-                   aria-current="page">
-                    Dapur
-                </a>
-            @endif
+            @foreach ($navigation as $item)
+                @if (in_array($currentRole, $item['roles'], true))
+                    @if (\Illuminate\Support\Facades\Route::has($item['route']))
+                        @php($active = request()->routeIs($item['pattern']))
+
+                        <a class="admin-nav__link {{ $active ? 'is-active' : '' }}"
+                           href="{{ route($item['route']) }}"
+                           @if ($active) aria-current="page" @endif>
+                            {{ $item['label'] }}
+                        </a>
+                    @else
+                        <span class="admin-nav__link is-disabled" aria-disabled="true" title="Segera hadir">
+                            {{ $item['label'] }}
+                        </span>
+                    @endif
+                @endif
+            @endforeach
         </nav>
     </header>
 
-    @if (session('success') || session('error'))
-        <div class="flash-stack" aria-live="polite">
-            @if (session('success'))
-                <div class="flash-alert flash-alert--success" role="status">
-                    <span>{{ session('success') }}</span>
-                    <button type="button" class="flash-alert__close" aria-label="Tutup notifikasi">&times;</button>
-                </div>
-            @endif
-
-            @if (session('error'))
-                <div class="flash-alert flash-alert--error" role="alert">
-                    <span>{{ session('error') }}</span>
-                    <button type="button" class="flash-alert__close" aria-label="Tutup notifikasi">&times;</button>
-                </div>
-            @endif
-        </div>
-    @endif
-
     <main id="main-content" class="@yield('main-class')">
+        @if (session('success') || session('error'))
+            <div class="flash-stack" aria-live="polite">
+                @if (session('success'))
+                    <div class="flash-alert flash-alert--success" role="status">
+                        <span>{{ session('success') }}</span>
+                        <button type="button" class="flash-alert__close" aria-label="Tutup notifikasi">&times;</button>
+                    </div>
+                @endif
+
+                @if (session('error'))
+                    <div class="flash-alert flash-alert--error" role="alert">
+                        <span>{{ session('error') }}</span>
+                        <button type="button" class="flash-alert__close" aria-label="Tutup notifikasi">&times;</button>
+                    </div>
+                @endif
+            </div>
+        @endif
+
         @yield('body')
     </main>
 
