@@ -9,16 +9,18 @@ use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TableController;
 use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\Public\BookingController;
-use App\Http\Controllers\Public\BookingStatusController;
-use App\Http\Controllers\Public\CartController;
-use App\Http\Controllers\Public\CheckoutController;
+use App\Http\Controllers\Kasir\BillController as KasirBillController;
 use App\Http\Controllers\Kasir\BookingController as KasirBookingController;
 use App\Http\Controllers\Kasir\OrderController;
 use App\Http\Controllers\Kasir\PaymentController;
 use App\Http\Controllers\Kitchen\HistoryController as KitchenHistoryController;
 use App\Http\Controllers\Kitchen\OrderController as KitchenOrderController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Public\BillController as PublicBillController;
+use App\Http\Controllers\Public\BookingController;
+use App\Http\Controllers\Public\BookingStatusController;
+use App\Http\Controllers\Public\CartController;
+use App\Http\Controllers\Public\CheckoutController;
 use App\Http\Controllers\Public\OrderStatusController;
 use App\Http\Middleware\EnsureAdminRole;
 use App\Http\Middleware\EnsureKasirRole;
@@ -27,6 +29,7 @@ use App\Http\Middleware\EnsureTableSession;
 use App\Models\Category;
 use App\Models\Menu;
 use App\Models\RestaurantTable;
+use App\Models\TableSession;
 use App\Support\DemoOrder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -123,7 +126,18 @@ Route::get('/t/{token}', function (string $token) {
         ->where('qr_token', $token)
         ->firstOrFail();
 
+    $tableSession = TableSession::query()
+        ->where('restaurant_table_id', $table->id)
+        ->whereNull('closed_at')
+        ->with('bill')
+        ->first();
+
     session(['table_id' => $table->id]);
+
+    if ($tableSession?->bill !== null) {
+        return redirect()
+            ->route('bill.show', ['token' => $tableSession->bill->access_token]);
+    }
 
     return redirect()
         ->route('menu')
@@ -157,6 +171,14 @@ Route::post('/checkout', [CheckoutController::class, 'store'])
 Route::get('/order/{number}', [OrderStatusController::class, 'show'])->name('order.show');
 
 Route::get('/order/{number}/status', [OrderStatusController::class, 'status'])->name('order.status');
+
+Route::post('/order/{number}/bill', [PublicBillController::class, 'request'])
+    ->middleware('throttle:10,1')
+    ->name('order.bill');
+
+Route::get('/bill/{token}', [PublicBillController::class, 'show'])->name('bill.show');
+
+Route::get('/bill/{token}/status', [PublicBillController::class, 'status'])->name('bill.status');
 
 Route::get('/status', fn () => view('pages.status', ['order' => DemoOrder::get()]))->name('status');
 Route::get('/booking', [BookingController::class, 'create'])->name('booking');
@@ -202,6 +224,10 @@ Route::prefix('kasir')
     ->name('kasir.')
     ->group(function () {
         Route::get('/', [OrderController::class, 'index'])->name('index');
+        Route::get('tagihan', [KasirBillController::class, 'index'])->name('bills.index');
+        Route::get('tagihan/{bill}', [KasirBillController::class, 'show'])->name('bills.show');
+        Route::post('tagihan/{bill}/pay', [KasirBillController::class, 'pay'])->name('bills.pay');
+        Route::post('tagihan/{bill}/close', [KasirBillController::class, 'close'])->name('bills.close');
         Route::get('pembayaran', [PaymentController::class, 'index'])->name('payments.index');
         Route::post('/order/{order}/confirm', [OrderController::class, 'confirm'])->name('order.confirm');
         Route::post('/order/{order}/pay', [OrderController::class, 'pay'])->name('order.pay');

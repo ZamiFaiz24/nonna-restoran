@@ -27,6 +27,19 @@ class RestaurantTable extends Model
         return $this->hasMany(Order::class);
     }
 
+    public function sessions(): HasMany
+    {
+        return $this->hasMany(TableSession::class);
+    }
+
+    public function activeSession(): ?TableSession
+    {
+        return $this->sessions()
+            ->whereNull('closed_at')
+            ->latest('opened_at')
+            ->first();
+    }
+
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);

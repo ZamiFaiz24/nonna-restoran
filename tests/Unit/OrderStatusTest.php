@@ -88,6 +88,22 @@ class OrderStatusTest extends TestCase
         $this->assertFalse($order->canBePaid());
     }
 
+    public function test_ready_order_can_be_paid(): void
+    {
+        $order = $this->makeOrder([
+            'status' => 'ready',
+            'payment_status' => 'unpaid',
+        ]);
+
+        $this->assertTrue($order->canBePaid());
+        $this->assertFalse($order->canBeCompleted());
+
+        $order->payment_status = 'paid';
+
+        $this->assertFalse($order->canBePaid());
+        $this->assertTrue($order->canBeCompleted());
+    }
+
     public function test_can_be_completed(): void
     {
         $order = $this->makeOrder([

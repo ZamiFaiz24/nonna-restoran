@@ -145,15 +145,15 @@
             </article>
 
             <article class="rep-stat">
-                <p class="rep-stat__label">Pesanan Lunas</p>
+                <p class="rep-stat__label">Pembayaran Lunas</p>
                 <p class="rep-stat__value">{{ number_format($stats['paid'], 0, ',', '.') }}</p>
-                <p class="rep-stat__note">Pembayaran berhasil dicatat</p>
+                <p class="rep-stat__note">Transaksi pembayaran berhasil</p>
             </article>
 
             <article class="rep-stat rep-stat--brand">
                 <p class="rep-stat__label">Total Pendapatan</p>
                 <p class="rep-stat__value">Rp {{ number_format($stats['revenue'], 0, ',', '.') }}</p>
-                <p class="rep-stat__note">Rata-rata Rp {{ number_format($stats['average'], 0, ',', '.') }} / pesanan</p>
+                <p class="rep-stat__note">Rata-rata Rp {{ number_format($stats['average'], 0, ',', '.') }} / transaksi</p>
             </article>
 
             <article class="rep-stat">
@@ -186,7 +186,7 @@
                 </div>
 
                 @if ($daily->isEmpty())
-                    <div class="rep-empty">Belum ada pesanan pada rentang tanggal ini.</div>
+                    <div class="rep-empty">Belum ada pesanan atau pembayaran pada rentang tanggal ini.</div>
                 @else
                     <div class="rep-table-wrap">
                         <table class="rep-table">
@@ -194,7 +194,7 @@
                                 <tr>
                                     <th scope="col">Periode</th>
                                     <th scope="col" class="is-num">Pesanan</th>
-                                    <th scope="col" class="is-num">Lunas</th>
+                                    <th scope="col" class="is-num">Pembayaran</th>
                                     <th scope="col">Pendapatan</th>
                                 </tr>
                             </thead>
@@ -289,8 +289,12 @@
                                             <span>{{ ($payment->paid_at ?? $payment->created_at)?->format('d M Y') }}</span>
                                         </div>
                                     </td>
-                                    <td><strong>{{ $payment->order?->number ?? '-' }}</strong></td>
-                                    <td>{{ $payment->order?->table?->number ?? '-' }}</td>
+                                    <td>
+                                        <strong>
+                                            {{ $payment->order?->number ?? ($payment->bill ? 'Tagihan Meja '.$payment->bill->tableSession?->table?->number : '-') }}
+                                        </strong>
+                                    </td>
+                                    <td>{{ $payment->order?->table?->number ?? ($payment->bill?->tableSession?->table?->number ?? '-') }}</td>
                                     <td>
                                         <span class="rep-badge {{ $methodClass }}">
                                             {{ $methodLabels[$payment->method] ?? ucfirst((string) $payment->method) }}

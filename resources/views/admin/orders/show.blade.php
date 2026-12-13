@@ -44,6 +44,11 @@
             'qris' => 'QRIS',
             'gateway' => 'Gateway',
         ];
+
+        $bill = $order->tableSession?->bill;
+        $displayPayments = $order->payments->isNotEmpty()
+            ? $order->payments
+            : ($bill?->payments ?? collect());
     @endphp
 
     <div class="mon-page">
@@ -124,13 +129,27 @@
                         </div>
                     </div>
 
-                    @if ($order->payments->isNotEmpty())
+                    @if ($bill)
+                        <p class="mon-subtext" style="margin-top: 1rem;">
+                            Pembayaran mengikuti tagihan meja.
+                            Total tagihan: <strong>Rp {{ number_format($bill->total, 0, ',', '.') }}</strong>.
+                        </p>
+                    @endif
+
+                    @if ($displayPayments->isNotEmpty())
                         <dl class="mon-kv" style="margin-top: 1rem;">
-                            @foreach ($order->payments as $payment)
+                            @foreach ($displayPayments as $payment)
                                 <dt>Metode</dt>
                                 <dd>{{ $methodLabels[$payment->method] ?? ucfirst((string) $payment->method) }}</dd>
                                 <dt>Nominal</dt>
-                                <dd>Rp {{ number_format($payment->amount, 0, ',', '.') }}</dd>
+                                <dd>
+                                    Rp {{ number_format($payment->amount, 0, ',', '.') }}
+                                    @if ($payment->change_amount)
+                                        <span class="d-block text-muted small">
+                                            Kembali Rp {{ number_format($payment->change_amount, 0, ',', '.') }}
+                                        </span>
+                                    @endif
+                                </dd>
                                 <dt>Status</dt>
                                 <dd>{{ ucfirst((string) $payment->status) }}</dd>
                                 <dt>Referensi</dt>

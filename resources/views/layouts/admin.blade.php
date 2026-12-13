@@ -24,6 +24,7 @@
         ['label' => 'Laporan', 'route' => 'admin.reports.index', 'pattern' => 'admin.reports.*', 'roles' => ['admin']],
         ['label' => 'Pesanan', 'route' => 'kasir.index', 'pattern' => 'kasir.index', 'roles' => ['kasir']],
         ['label' => 'Booking', 'route' => 'kasir.booking.index', 'pattern' => 'kasir.booking.*', 'roles' => ['kasir']],
+        ['label' => 'Tagihan Meja', 'route' => 'kasir.bills.index', 'pattern' => 'kasir.bills.*', 'roles' => ['kasir']],
         ['label' => 'Riwayat pembayaran', 'route' => 'kasir.payments.index', 'pattern' => 'kasir.payments.*', 'roles' => ['kasir']],
         ['label' => 'Antrean', 'route' => 'kitchen.index', 'pattern' => 'kitchen.index', 'roles' => ['kitchen']],
         ['label' => 'Riwayat', 'route' => 'kitchen.history.index', 'pattern' => 'kitchen.history.*', 'roles' => ['kitchen']],

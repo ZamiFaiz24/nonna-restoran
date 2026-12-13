@@ -105,7 +105,7 @@
         <form method="GET" action="{{ route('kasir.payments.index') }}" class="pay-filter">
             <label>
                 Cari pesanan
-                <input type="search" name="search" value="{{ $search }}" placeholder="Nomor pesanan" autocomplete="off">
+                <input type="search" name="search" value="{{ $search }}" placeholder="Nomor pesanan / meja" autocomplete="off">
             </label>
 
             <label>
@@ -213,7 +213,7 @@
                         </svg>
                     </span>
                     <strong>Belum ada pembayaran</strong>
-                    <p>Pembayaran yang dicatat dari halaman pesanan akan muncul di sini.</p>
+                    <p>Pembayaran dari tagihan meja akan muncul di sini.</p>
                 </div>
             @else
                 <div class="pay-table-wrap">
@@ -241,14 +241,18 @@
                                     </td>
                                     <td>
                                         <div class="pay-order">
-                                            <strong>{{ $payment->order?->number ?? '-' }}</strong>
+                                            <strong>
+                                                {{ $payment->order?->number ?? ($payment->bill ? 'Tagihan Meja '.$payment->bill->tableSession?->table?->number : '-') }}
+                                            </strong>
                                             <span>Rp {{ number_format($payment->amount, 0, ',', '.') }}</span>
                                         </div>
                                     </td>
                                     <td>
                                         <div class="pay-meta">
-                                            <strong>{{ $payment->order?->table?->number ?? '-' }}</strong>
-                                            <span>{{ $payment->order?->customer_name ?: 'Tamu' }}</span>
+                                            <strong>
+                                                {{ $payment->order?->table?->number ?? ($payment->bill?->tableSession?->table?->number ?? '-') }}
+                                            </strong>
+                                            <span>{{ $payment->order?->customer_name ?: 'Tamu Meja' }}</span>
                                         </div>
                                     </td>
                                     <td>
@@ -263,7 +267,14 @@
                                     </td>
                                     <td>{{ $payment->receivedBy?->name ?? '-' }}</td>
                                     <td>{{ $payment->reference ?: '-' }}</td>
-                                    <td class="is-num pay-amount">Rp {{ number_format($payment->amount, 0, ',', '.') }}</td>
+                                    <td class="is-num pay-amount">
+                                        Rp {{ number_format($payment->amount, 0, ',', '.') }}
+                                        @if ($payment->change_amount)
+                                            <span class="d-block text-muted small">
+                                                Kembali Rp {{ number_format($payment->change_amount, 0, ',', '.') }}
+                                            </span>
+                                        @endif
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>

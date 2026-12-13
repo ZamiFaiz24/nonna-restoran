@@ -8,11 +8,14 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Services\OrderCalculator;
 use App\Services\OrderNumberGenerator;
+use App\Services\TableSessionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use RuntimeException;
 
 class CheckoutController extends Controller
 {
@@ -44,7 +47,8 @@ class CheckoutController extends Controller
     public function store(
         Request $request,
         OrderCalculator $calculator,
-        OrderNumberGenerator $orderNumberGenerator
+        OrderNumberGenerator $orderNumberGenerator,
+        TableSessionService $tableSessions
     ): RedirectResponse {
         $validated = $request->validate([
             'customer_name' => ['nullable', 'string', 'max:100'],
@@ -61,36 +65,45 @@ class CheckoutController extends Controller
 
         $tableId = (int) $request->session()->get('table_id');
 
-        $order = DB::transaction(function () use ($items, $totals, $validated, $tableId, $orderNumberGenerator): Order {
-            $order = Order::query()->create([
-                'number' => $orderNumberGenerator->generate(),
-                'table_id' => $tableId,
-                'customer_name' => $validated['customer_name'] ?? null,
-                'notes' => $validated['notes'] ?? null,
-                'status' => 'pending',
-                'payment_status' => 'unpaid',
-                'subtotal' => (int) $totals['subtotal'],
-                'tax' => (int) $totals['tax'],
-                'service' => (int) $totals['service'],
-                'total' => (int) $totals['total'],
-                'access_token' => (string) Str::uuid(),
-            ]);
+        try {
+            $order = DB::transaction(function () use ($items, $totals, $validated, $tableId, $orderNumberGenerator, $tableSessions): Order {
+                $tableSession = $tableSessions->openForOrdering($tableId);
 
-            foreach ($items as $item) {
-                OrderItem::query()->create([
-                    'order_id' => $order->id,
-                    'menu_id' => $item['menu_id'],
-                    'menu_name' => $item['name'],
-                    'unit_price' => $item['unit_price'],
-                    'quantity' => $item['qty'],
-                    'subtotal' => $item['line_total'],
-                    'notes' => $item['note'] !== '' ? $item['note'] : null,
+                $order = Order::query()->create([
+                    'number' => $orderNumberGenerator->generate(),
+                    'table_id' => $tableId,
+                    'table_session_id' => $tableSession->id,
+                    'customer_name' => $validated['customer_name'] ?? null,
+                    'notes' => $validated['notes'] ?? null,
                     'status' => 'pending',
+                    'payment_status' => 'unpaid',
+                    'subtotal' => (int) $totals['subtotal'],
+                    'tax' => (int) $totals['tax'],
+                    'service' => (int) $totals['service'],
+                    'total' => (int) $totals['total'],
+                    'access_token' => (string) Str::uuid(),
                 ]);
-            }
 
-            return $order;
-        });
+                foreach ($items as $item) {
+                    OrderItem::query()->create([
+                        'order_id' => $order->id,
+                        'menu_id' => $item['menu_id'],
+                        'menu_name' => $item['name'],
+                        'unit_price' => $item['unit_price'],
+                        'quantity' => $item['qty'],
+                        'subtotal' => $item['line_total'],
+                        'notes' => $item['note'] !== '' ? $item['note'] : null,
+                        'status' => 'pending',
+                    ]);
+                }
+
+                return $order;
+            });
+        } catch (RuntimeException $exception) {
+            return redirect()
+                ->route('cart')
+                ->with('error', $exception->getMessage());
+        }
 
         $request->session()->forget($this->sessionKey($request));
 
@@ -102,7 +115,7 @@ class CheckoutController extends Controller
     /**
      * Read the session cart and build priced line items plus totals.
      *
-     * @return array{0: \Illuminate\Support\Collection<int, array<string, mixed>>, 1: array<string, int|float>}
+     * @return array{0: Collection<int, array<string, mixed>>, 1: array<string, int|float>}
      */
     private function cartData(Request $request, OrderCalculator $calculator): array
     {

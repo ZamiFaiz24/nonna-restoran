@@ -172,6 +172,12 @@
                 statusBadge.dataset.status = status;
                 paymentBadge.dataset.paymentStatus = paymentStatus;
 
+                var paymentNote = document.getElementById('order-payment-note');
+
+                if (paymentNote) {
+                    paymentNote.hidden = paymentStatus === 'paid' || status === 'cancelled';
+                }
+
                 renderTimeline(status);
 
                 return status === 'completed' || status === 'cancelled';
@@ -312,6 +318,14 @@
                                 <strong>Total</strong>
                                 <strong>Rp {{ number_format($order->total, 0, ',', '.') }}</strong>
                             </div>
+
+                            @if ($order->payment_status !== 'paid' && $order->status !== 'cancelled')
+                                <p class="text-soft small mt-3 mb-0" id="order-payment-note">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Pembayaran dilakukan di kasir. Status akan berubah menjadi
+                                    <strong>Lunas</strong> setelah kasir mencatat pembayaran.
+                                </p>
+                            @endif
                         </div>
                     </div>
 
@@ -339,6 +353,18 @@
                             </dl>
 
                             <div class="order-actions">
+                                @if ($bill)
+                                    <a class="btn btn-brand" href="{{ route('bill.show', ['token' => $bill->access_token]) }}">
+                                        Lihat Tagihan
+                                    </a>
+                                @elseif ($tableSession && $tableSession->isOpen() && $order->status !== 'cancelled')
+                                    <form method="POST" action="{{ route('order.bill', ['number' => $order->number]) }}"
+                                          onsubmit="return confirm('Minta tagihan meja? Setelah ini pesanan baru tidak dapat ditambahkan.');">
+                                        @csrf
+                                        <button type="submit" class="btn btn-brand">Minta Tagihan</button>
+                                    </form>
+                                @endif
+
                                 <a class="btn btn-brand" href="{{ route('menu') }}">Kembali ke Menu</a>
                             </div>
                         </div>

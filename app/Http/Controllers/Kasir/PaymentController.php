@@ -48,10 +48,17 @@ class PaymentController extends Controller
             )
             ->when(
                 ! empty($validated['search']),
-                fn (Builder $query): Builder => $query->whereHas(
-                    'order',
-                    fn (Builder $orderQuery): Builder => $orderQuery->where('number', 'like', '%'.$validated['search'].'%')
-                )
+                fn (Builder $query): Builder => $query->where(function (Builder $searchQuery) use ($validated): void {
+                    $searchQuery
+                        ->whereHas(
+                            'order',
+                            fn (Builder $orderQuery): Builder => $orderQuery->where('number', 'like', '%'.$validated['search'].'%')
+                        )
+                        ->orWhereHas(
+                            'bill.tableSession.table',
+                            fn (Builder $tableQuery): Builder => $tableQuery->where('number', 'like', '%'.$validated['search'].'%')
+                        );
+                })
             );
 
         $stats = [
@@ -68,7 +75,7 @@ class PaymentController extends Controller
         ];
 
         $payments = $baseQuery
-            ->with(['order.table', 'receivedBy'])
+            ->with(['order.table', 'bill.tableSession.table', 'receivedBy'])
             ->latest('created_at')
             ->latest('id')
             ->limit(200)

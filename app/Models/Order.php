@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
@@ -13,6 +14,7 @@ class Order extends Model
 
     protected $fillable = [
         'table_id',
+        'table_session_id',
         'customer_name',
         'notes',
         'number',
@@ -43,6 +45,18 @@ class Order extends Model
     public function table(): BelongsTo
     {
         return $this->belongsTo(RestaurantTable::class);
+    }
+
+    public function tableSession(): BelongsTo
+    {
+        return $this->belongsTo(TableSession::class);
+    }
+
+    public function bills(): BelongsToMany
+    {
+        return $this->belongsToMany(Bill::class, 'bill_orders')
+            ->withPivot('subtotal')
+            ->withTimestamps();
     }
 
     public function items(): HasMany
@@ -87,7 +101,11 @@ class Order extends Model
 
     public function canBePaid(): bool
     {
-        return ($this->isConfirmed() || $this->isPreparing()) && ! $this->isPaid();
+        if ($this->table_session_id !== null) {
+            return false;
+        }
+
+        return ($this->isConfirmed() || $this->isPreparing() || $this->isReady()) && ! $this->isPaid();
     }
 
     public function canBeCancelled(): bool
@@ -97,6 +115,10 @@ class Order extends Model
 
     public function canBeCompleted(): bool
     {
+        if ($this->table_session_id !== null) {
+            return false;
+        }
+
         return $this->isReady() && $this->isPaid();
     }
 }

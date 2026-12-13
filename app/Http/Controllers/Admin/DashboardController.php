@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Order;
+use App\Models\Payment;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -22,7 +23,7 @@ class DashboardController extends Controller
                 ->count(),
             'pending_bookings' => Booking::query()->where('status', 'pending')->count(),
             'paid_orders' => Order::query()->where('payment_status', 'paid')->count(),
-            'total_revenue' => Order::query()->where('payment_status', 'paid')->sum('total'),
+            'total_revenue' => Payment::query()->where('status', 'paid')->sum('amount'),
         ];
 
         return view('admin.dashboard', compact('stats'));

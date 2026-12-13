@@ -12,25 +12,69 @@ use Illuminate\View\View;
 
 class OrderController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $orders = Order::query()
-            ->with(['items', 'table'])
+        $activeStatus = (string) $request->query('status', 'all');
+        $allowedStatuses = ['all', 'pending', 'confirmed', 'preparing', 'ready', 'completed'];
+
+        if (! in_array($activeStatus, $allowedStatuses, true)) {
+            $activeStatus = 'all';
+        }
+
+        $search = trim((string) $request->query('q', ''));
+
+        $allOrders = Order::query()
+            ->with(['items', 'table', 'tableSession.bill'])
             ->whereIn('status', ['pending', 'confirmed', 'preparing', 'ready', 'completed'])
             ->orderByRaw("case status when 'pending' then 0 when 'confirmed' then 1 when 'preparing' then 2 when 'ready' then 3 else 4 end")
             ->orderByDesc('created_at')
             ->get();
 
+        $orders = $allOrders
+            ->when(
+                $activeStatus !== 'all',
+                fn ($collection) => $collection->where('status', $activeStatus)
+            )
+            ->when(
+                $search !== '',
+                function ($collection) use ($search) {
+                    $needle = mb_strtolower($search);
+
+                    return $collection->filter(function (Order $order) use ($needle): bool {
+                        return str_contains(mb_strtolower($order->number), $needle)
+                            || str_contains(mb_strtolower((string) $order->customer_name), $needle)
+                            || str_contains(mb_strtolower((string) $order->table?->number), $needle);
+                    });
+                }
+            )
+            ->values();
+
+        $filterCounts = [
+            'all' => $allOrders->count(),
+            'pending' => $allOrders->where('status', 'pending')->count(),
+            'confirmed' => $allOrders->where('status', 'confirmed')->count(),
+            'preparing' => $allOrders->where('status', 'preparing')->count(),
+            'ready' => $allOrders->where('status', 'ready')->count(),
+            'completed' => $allOrders->where('status', 'completed')->count(),
+        ];
+
         $stats = [
-            'pending' => $orders->where('status', 'pending')->count(),
-            'active' => $orders->whereIn('status', ['confirmed', 'preparing'])->count(),
-            'ready' => $orders->where('status', 'ready')->count(),
-            'unpaid' => $orders
+            'pending' => $filterCounts['pending'],
+            'active' => $allOrders->whereIn('status', ['confirmed', 'preparing'])->count(),
+            'ready' => $filterCounts['ready'],
+            'unpaid' => $allOrders
                 ->filter(fn (Order $order): bool => $order->payment_status !== 'paid' && $order->status !== 'completed')
                 ->count(),
         ];
 
-        return view('kasir.index', compact('orders', 'stats'));
+        return view('kasir.index', compact(
+            'orders',
+            'allOrders',
+            'stats',
+            'filterCounts',
+            'activeStatus',
+            'search',
+        ));
     }
 
     public function confirm(Request $request, Order $order): RedirectResponse
@@ -50,6 +94,10 @@ class OrderController extends Controller
 
     public function pay(Request $request, Order $order): RedirectResponse
     {
+        if ($order->table_session_id !== null) {
+            return back()->with('error', 'Pembayaran per order tidak tersedia. Gunakan tagihan meja.');
+        }
+
         if (! $order->canBePaid()) {
             return back()->with('error', 'Pesanan tidak dapat dibayar.');
         }
@@ -72,6 +120,13 @@ class OrderController extends Controller
 
     public function cancel(Request $request, Order $order): RedirectResponse
     {
+        if (
+            $order->table_session_id !== null
+            && $order->bills()->whereIn('status', ['requested', 'paid'])->exists()
+        ) {
+            return back()->with('error', 'Pesanan sudah masuk tagihan meja dan tidak dapat dibatalkan.');
+        }
+
         if (! $order->canBeCancelled()) {
             return back()->with('error', 'Pesanan tidak dapat dibatalkan.');
         }
@@ -91,6 +146,10 @@ class OrderController extends Controller
 
     public function complete(Request $request, Order $order): RedirectResponse
     {
+        if ($order->table_session_id !== null) {
+            return back()->with('error', 'Pesanan sesi meja diselesaikan lewat tombol Tutup Meja pada tagihan.');
+        }
+
         if (! $order->canBeCompleted()) {
             return back()->with('error', 'Pesanan hanya dapat diselesaikan jika sudah siap dan lunas.');
         }

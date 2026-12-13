@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\RestaurantTable;
+use App\Services\TableSessionService;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
@@ -10,6 +11,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureTableSession
 {
+    public function __construct(private readonly TableSessionService $tableSessions) {}
+
     /**
      * Ensure the customer has an active table session before ordering.
      */
@@ -33,7 +36,18 @@ class EnsureTableSession
                 ->with('error', 'Scan QR di meja untuk memesan');
         }
 
+        $tableSession = $this->tableSessions->activeForTable($table);
+        $bill = $tableSession?->bill;
+
+        if ($bill !== null && in_array($bill->status, ['requested', 'paid'], true)) {
+            return redirect()
+                ->route('bill.show', ['token' => $bill->access_token])
+                ->with('error', 'Tagihan meja sudah diminta. Pesanan baru tidak dapat ditambahkan.');
+        }
+
         View::share('currentTable', $table);
+        View::share('currentTableSession', $tableSession);
+        View::share('currentBill', $bill);
 
         return $next($request);
     }

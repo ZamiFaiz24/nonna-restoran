@@ -48,9 +48,13 @@ class ReportController extends Controller
             ->whereBetween('created_at', [$from, $to])
             ->get();
 
-        $paidOrders = $orders->where('payment_status', 'paid');
-        $revenue = (int) $paidOrders->sum('total');
-        $paidCount = $paidOrders->count();
+        $payments = Payment::query()
+            ->where('status', 'paid')
+            ->whereBetween('created_at', [$from, $to])
+            ->get();
+
+        $revenue = (int) $payments->sum('amount');
+        $paidCount = $payments->count();
 
         $stats = [
             'orders' => $orders->count(),
@@ -60,15 +64,23 @@ class ReportController extends Controller
             'cancelled' => $orders->where('status', 'cancelled')->count(),
         ];
 
-        $daily = $orders
-            ->groupBy(function (Order $order) use ($group): string {
-                return match ($group) {
-                    'weekly' => $order->created_at->copy()->startOfWeek()->toDateString(),
-                    'monthly' => $order->created_at->copy()->startOfMonth()->toDateString(),
-                    default => $order->created_at->toDateString(),
-                };
-            })
-            ->map(function ($dayOrders, string $date) use ($group): array {
+        $groupKey = function (Order|Payment $model) use ($group): string {
+            return match ($group) {
+                'weekly' => $model->created_at->copy()->startOfWeek()->toDateString(),
+                'monthly' => $model->created_at->copy()->startOfMonth()->toDateString(),
+                default => $model->created_at->toDateString(),
+            };
+        };
+
+        $periodKeys = $orders
+            ->map($groupKey)
+            ->merge($payments->map($groupKey))
+            ->unique()
+            ->sortDesc()
+            ->values();
+
+        $daily = $periodKeys
+            ->map(function (string $date) use ($group, $groupKey, $orders, $payments): array {
                 $periodStart = Carbon::parse($date);
                 $periodEnd = match ($group) {
                     'weekly' => $periodStart->copy()->endOfWeek(),
@@ -88,16 +100,18 @@ class ReportController extends Controller
                     default => $periodStart->translatedFormat('l'),
                 };
 
+                $dayOrders = $orders->filter(fn (Order $order): bool => $groupKey($order) === $date);
+                $dayPayments = $payments->filter(fn (Payment $payment): bool => $groupKey($payment) === $date);
+
                 return [
                     'date' => $periodStart,
                     'label' => $label,
                     'sub' => $sub,
                     'orders' => $dayOrders->count(),
-                    'paid' => $dayOrders->where('payment_status', 'paid')->count(),
-                    'revenue' => (int) $dayOrders->where('payment_status', 'paid')->sum('total'),
+                    'paid' => $dayPayments->count(),
+                    'revenue' => (int) $dayPayments->sum('amount'),
                 ];
             })
-            ->sortKeysDesc()
             ->values();
 
         $paymentBreakdown = Payment::query()
@@ -109,7 +123,7 @@ class ReportController extends Controller
             ->get();
 
         $recentPayments = Payment::query()
-            ->with(['order.table', 'receivedBy'])
+            ->with(['order.table', 'bill.tableSession.table', 'receivedBy'])
             ->where('status', 'paid')
             ->whereBetween('created_at', [$from, $to])
             ->latest('created_at')

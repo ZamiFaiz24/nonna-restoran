@@ -3,15 +3,6 @@
 @section('title', 'Panel Kasir')
 
 @php
-    $filterCounts = [
-        'all' => $orders->count(),
-        'pending' => $orders->where('status', 'pending')->count(),
-        'confirmed' => $orders->where('status', 'confirmed')->count(),
-        'preparing' => $orders->where('status', 'preparing')->count(),
-        'ready' => $orders->where('status', 'ready')->count(),
-        'completed' => $orders->where('status', 'completed')->count(),
-    ];
-
     $avatarPalette = [
         ['#FDE8E4', '#B42318'],
         ['#FEF3C7', '#92400E'],
@@ -27,6 +18,7 @@
         .kasir-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:1rem}
         .kasir-head h1{margin:0;font-size:1.6rem;font-weight:800;letter-spacing:-.02em}
         .kasir-head .page-sub{margin:.35rem 0 0;color:var(--muted);font-size:.88rem}
+        .kasir-head__actions{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
         .date-chip{display:inline-flex;align-items:center;gap:.45rem;padding:.5rem .85rem;border:1px solid var(--line);border-radius:999px;background:#FFFFFF;color:var(--ink);font-size:.8rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
         .date-chip svg{color:var(--muted)}
         .kasir-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.85rem}
@@ -40,15 +32,20 @@
         .kasir-stat__value{margin:.2rem 0 0;font-size:1.5rem;font-weight:800;line-height:1}
         .orders-panel{border:1px solid var(--line);border-radius:16px;background:#FFFFFF;overflow:hidden}
         .orders-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;padding:1rem 1.15rem;border-bottom:1px solid var(--line)}
-        .orders-toolbar__left{display:flex;align-items:center;gap:.55rem}
+        .orders-toolbar__left{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
         .orders-toolbar h2{margin:0;font-size:1rem;font-weight:800;letter-spacing:-.01em}
         .orders-count{padding:.15rem .5rem;border-radius:999px;background:var(--surface-muted);border:1px solid var(--line);color:var(--muted);font-size:.7rem;font-weight:800}
+        .orders-search{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+        .orders-search input{min-width:230px;padding:.45rem .7rem;border:1px solid var(--line-strong);border-radius:999px;background:#FFFFFF;color:var(--ink);font:inherit;font-size:.78rem}
+        .orders-search input:focus{outline:2px solid var(--brand-soft);outline-offset:1px;border-color:var(--brand)}
+        .orders-filterbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.65rem;padding:.7rem 1.15rem;border-bottom:1px solid var(--line);background:#FDFBF8}
         .status-tabs{display:flex;gap:.35rem;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
         .status-tabs::-webkit-scrollbar{display:none}
-        .status-tab{display:inline-flex;align-items:center;gap:.35rem;padding:.4rem .8rem;border:1px solid var(--line-strong);border-radius:999px;background:#FFFFFF;color:var(--muted);font:inherit;font-size:.74rem;font-weight:700;white-space:nowrap;cursor:pointer;transition:background-color .15s ease,color .15s ease,border-color .15s ease}
+        .status-tab{display:inline-flex;align-items:center;gap:.35rem;padding:.4rem .8rem;border:1px solid var(--line-strong);border-radius:999px;background:#FFFFFF;color:var(--muted);font:inherit;font-size:.74rem;font-weight:700;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background-color .15s ease,color .15s ease,border-color .15s ease}
         .status-tab:hover{border-color:#D8CBBC;color:var(--ink);background:var(--surface-muted)}
         .status-tab.is-active{border-color:var(--brand);background:var(--brand);color:#FFFFFF}
         .status-tab span{font-size:.66rem;font-weight:800;opacity:.75}
+        .filter-note{color:var(--muted);font-size:.74rem;font-weight:600}
         .orders-table-wrap{max-height:min(60vh,720px);overflow:auto}
         .orders-table{width:100%;min-width:960px;border-collapse:separate;border-spacing:0;font-size:.87rem}
         .orders-table th{position:sticky;top:0;z-index:1;padding:.75rem 1rem;background:#FBF8F4;color:var(--muted);font-size:.68rem;font-weight:800;letter-spacing:.07em;text-align:left;text-transform:uppercase;white-space:nowrap;border-bottom:1px solid var(--line)}
@@ -74,7 +71,7 @@
         .badge--muted{border-color:var(--line);background:#F5F5F4;color:#57534E}
         .row-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;justify-content:flex-end}
         .row-actions form{margin:0}
-        .btn{display:inline-flex;align-items:center;justify-content:center;gap:.3rem;padding:.42rem .8rem;border:1px solid transparent;border-radius:999px;font:inherit;font-size:.76rem;font-weight:800;line-height:1.2;white-space:nowrap;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .15s ease}
+        .btn{display:inline-flex;align-items:center;justify-content:center;gap:.3rem;padding:.42rem .8rem;border:1px solid transparent;border-radius:999px;font:inherit;font-size:.76rem;font-weight:800;line-height:1.2;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .15s ease}
         .btn:active{transform:translateY(1px)}
         .btn--brand{background:var(--brand);color:#FFFFFF;box-shadow:0 6px 14px rgba(194,65,12,.22)}
         .btn--brand:hover{background:var(--brand-strong)}
@@ -92,8 +89,8 @@
         .orders-empty p{margin:0;max-width:40ch;font-size:.86rem}
         .filter-empty{padding:2.5rem 1rem;text-align:center;color:var(--muted);font-size:.86rem}
         @media (max-width:900px){.kasir-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-        @media (max-width:767.98px){.orders-table-wrap{max-height:none}.orders-toolbar{align-items:flex-start;flex-direction:column}.row-actions{justify-content:flex-start}}
-        @media (max-width:520px){.kasir-stats{grid-template-columns:1fr}.orders-toolbar__left{flex-wrap:wrap}}
+        @media (max-width:767.98px){.orders-table-wrap{max-height:none}.orders-toolbar{align-items:flex-start;flex-direction:column}.orders-search{width:100%}.orders-search input{flex:1;min-width:0}.row-actions{justify-content:flex-start}}
+        @media (max-width:520px){.kasir-stats{grid-template-columns:1fr}.orders-toolbar__left{flex-wrap:wrap}.orders-filterbar{align-items:flex-start;flex-direction:column}}
         @media print{.status-tabs,.row-actions{display:none!important}.orders-table-wrap{max-height:none}.orders-panel{box-shadow:none}}
     </style>
 @endpush
@@ -107,13 +104,23 @@
                 <p class="page-sub">Konfirmasi pesanan, catat pembayaran, dan selesaikan transaksi.</p>
             </div>
 
-            <span class="date-chip">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="3" y="5" width="18" height="16" rx="2"/>
-                    <path d="M8 3v4M16 3v4M3 10h18"/>
-                </svg>
-                <span data-kasir-clock>{{ now()->format('d M Y H:i') }}</span>
-            </span>
+            <div class="kasir-head__actions">
+                <a href="{{ route('kasir.bills.index') }}" class="btn btn--ghost">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 2h12a1 1 0 0 1 1 1v18l-3-2-2 2-2-2-2 2-3-2V3a1 1 0 0 1 1-1Z"/>
+                        <path d="M9 7h6M9 11h6M9 15h4"/>
+                    </svg>
+                    Tagihan Meja
+                </a>
+
+                <span class="date-chip">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="16" rx="2"/>
+                        <path d="M8 3v4M16 3v4M3 10h18"/>
+                    </svg>
+                    <span data-kasir-clock>{{ now()->format('d M Y H:i') }}</span>
+                </span>
+            </div>
         </header>
 
         <section class="kasir-stats" aria-label="Ringkasan pesanan">
@@ -172,9 +179,28 @@
             <div class="orders-toolbar">
                 <div class="orders-toolbar__left">
                     <h2>Daftar Pesanan</h2>
-                    <span class="orders-count">{{ $orders->count() }} total</span>
+                    <span class="orders-count">
+                        @if ($activeStatus === 'all' && $search === '')
+                            {{ $allOrders->count() }} total
+                        @else
+                            {{ $orders->count() }} dari {{ $allOrders->count() }}
+                        @endif
+                    </span>
                 </div>
 
+                <form class="orders-search" method="GET" action="{{ route('kasir.index') }}">
+                    @if ($activeStatus !== 'all')
+                        <input type="hidden" name="status" value="{{ $activeStatus }}">
+                    @endif
+                    <input type="search" name="q" value="{{ $search }}" placeholder="Cari order, tamu, atau meja" aria-label="Cari pesanan">
+                    <button type="submit" class="btn btn--ghost">Cari</button>
+                    @if ($activeStatus !== 'all' || $search !== '')
+                        <a href="{{ route('kasir.index') }}" class="btn btn--ghost">Reset</a>
+                    @endif
+                </form>
+            </div>
+
+            <div class="orders-filterbar">
                 <div class="status-tabs" role="group" aria-label="Filter status pesanan">
                     @foreach ([
                         'all' => 'Semua',
@@ -184,14 +210,28 @@
                         'ready' => 'Siap',
                         'completed' => 'Selesai',
                     ] as $filterKey => $filterLabel)
-                        <button type="button"
-                                class="status-tab {{ $filterKey === 'all' ? 'is-active' : '' }}"
-                                data-filter="{{ $filterKey }}">
+                        @php
+                            $tabQuery = [];
+
+                            if ($filterKey !== 'all') {
+                                $tabQuery['status'] = $filterKey;
+                            }
+
+                            if ($search !== '') {
+                                $tabQuery['q'] = $search;
+                            }
+                        @endphp
+                        <a href="{{ route('kasir.index', $tabQuery) }}"
+                           class="status-tab {{ $activeStatus === $filterKey ? 'is-active' : '' }}">
                             {{ $filterLabel }}
                             <span>{{ $filterCounts[$filterKey] }}</span>
-                        </button>
+                        </a>
                     @endforeach
                 </div>
+
+                @if ($search !== '')
+                    <span class="filter-note">Pencarian: &ldquo;{{ $search }}&rdquo;</span>
+                @endif
             </div>
 
             @if ($orders->isEmpty())
@@ -202,8 +242,15 @@
                             <path d="M9 7h6M9 11h6M9 15h4"/>
                         </svg>
                     </span>
-                    <strong>Belum ada pesanan</strong>
-                    <p>Pesanan baru dari pelanggan akan muncul otomatis di sini. Anda bisa memantau status meja dari halaman ini.</p>
+
+                    @if ($allOrders->isEmpty())
+                        <strong>Belum ada pesanan</strong>
+                        <p>Pesanan baru dari pelanggan akan muncul otomatis di sini. Anda bisa memantau status meja dari halaman ini.</p>
+                    @else
+                        <strong>Tidak ada pesanan pada filter ini</strong>
+                        <p>Coba pilih status lain atau bersihkan kata kunci pencarian.</p>
+                        <a href="{{ route('kasir.index') }}" class="btn btn--ghost">Tampilkan semua pesanan</a>
+                    @endif
                 </div>
             @else
                 <div class="orders-table-wrap">
@@ -291,81 +338,140 @@
                                     </td>
                                     <td>
                                         <div class="row-actions">
-                                            @switch($order->status)
-                                                @case('pending')
-                                                    <form method="POST" action="{{ route('kasir.order.confirm', $order) }}">
-                                                        @csrf
-                                                        @method('POST')
-                                                        <button type="submit" class="btn btn--brand">Konfirmasi</button>
-                                                    </form>
-
-                                                    <form method="POST" action="{{ route('kasir.order.cancel', $order) }}"
-                                                          onsubmit="return confirm('Batalkan pesanan ini? Tindakan ini tidak dapat diurungkan.');">
-                                                        @csrf
-                                                        @method('POST')
-                                                        <input type="hidden" name="cancel_reason" value="Dibatalkan oleh kasir">
-                                                        <button type="submit" class="btn btn--danger">Batalkan</button>
-                                                    </form>
-                                                    @break
-
-                                                @case('confirmed')
-                                                    @if ($order->canBePaid())
-                                                        <form method="POST" action="{{ route('kasir.order.pay', $order) }}">
+                                            @if ($order->table_session_id !== null)
+                                                @switch($order->status)
+                                                    @case('pending')
+                                                        <form method="POST" action="{{ route('kasir.order.confirm', $order) }}">
                                                             @csrf
                                                             @method('POST')
-                                                            <button type="submit" class="btn btn--success">Bayar</button>
+                                                            <button type="submit" class="btn btn--brand">Konfirmasi</button>
                                                         </form>
-                                                    @endif
 
-                                                    <form method="POST" action="{{ route('kasir.order.cancel', $order) }}"
-                                                          onsubmit="return confirm('Batalkan pesanan ini? Tindakan ini tidak dapat diurungkan.');">
-                                                        @csrf
-                                                        @method('POST')
-                                                        <input type="hidden" name="cancel_reason" value="Dibatalkan oleh kasir">
-                                                        <button type="submit" class="btn btn--danger">Batalkan</button>
-                                                    </form>
-                                                    @break
+                                                        @if ($order->tableSession?->bill)
+                                                            <span class="row-hint">Tagihan sudah diminta</span>
+                                                        @else
+                                                            <form method="POST" action="{{ route('kasir.order.cancel', $order) }}"
+                                                                  onsubmit="return confirm('Batalkan pesanan ini? Tindakan ini tidak dapat diurungkan.');">
+                                                                @csrf
+                                                                @method('POST')
+                                                                <input type="hidden" name="cancel_reason" value="Dibatalkan oleh kasir">
+                                                                <button type="submit" class="btn btn--danger">Batalkan</button>
+                                                            </form>
+                                                        @endif
+                                                        @break
 
-                                                @case('preparing')
-                                                    @if ($order->canBePaid())
-                                                        <form method="POST" action="{{ route('kasir.order.pay', $order) }}">
+                                                    @case('confirmed')
+                                                        @if ($order->tableSession?->bill)
+                                                            <span class="row-hint">Tagihan sudah diminta</span>
+                                                        @else
+                                                            <form method="POST" action="{{ route('kasir.order.cancel', $order) }}"
+                                                                  onsubmit="return confirm('Batalkan pesanan ini? Tindakan ini tidak dapat diurungkan.');">
+                                                                @csrf
+                                                                @method('POST')
+                                                                <input type="hidden" name="cancel_reason" value="Dibatalkan oleh kasir">
+                                                                <button type="submit" class="btn btn--danger">Batalkan</button>
+                                                            </form>
+                                                        @endif
+                                                        <span class="row-hint">Menunggu dapur</span>
+                                                        @break
+
+                                                    @case('preparing')
+                                                        <span class="row-hint">Disiapkan dapur</span>
+                                                        @break
+
+                                                    @case('ready')
+                                                        @if ($order->tableSession?->bill)
+                                                            <a href="{{ route('kasir.bills.show', $order->tableSession->bill) }}"
+                                                               class="btn btn--brand">Lihat Tagihan</a>
+                                                        @else
+                                                            <span class="row-hint">Menunggu tagihan</span>
+                                                        @endif
+                                                        @break
+
+                                                    @case('completed')
+                                                        <span class="row-hint">{{ $order->completed_at?->format('H:i') }} selesai</span>
+                                                        @break
+
+                                                    @default
+                                                        <span class="row-hint">&mdash;</span>
+                                                @endswitch
+                                            @else
+                                                @switch($order->status)
+                                                    @case('pending')
+                                                        <form method="POST" action="{{ route('kasir.order.confirm', $order) }}">
                                                             @csrf
                                                             @method('POST')
-                                                            <button type="submit" class="btn btn--success">Bayar</button>
+                                                            <button type="submit" class="btn btn--brand">Konfirmasi</button>
                                                         </form>
-                                                    @endif
-                                                    <span class="row-hint">Disiapkan dapur</span>
-                                                    @break
 
-                                                @case('ready')
-                                                    @if ($order->canBeCompleted())
-                                                        <form method="POST" action="{{ route('kasir.order.complete', $order) }}">
+                                                        <form method="POST" action="{{ route('kasir.order.cancel', $order) }}"
+                                                              onsubmit="return confirm('Batalkan pesanan ini? Tindakan ini tidak dapat diurungkan.');">
                                                             @csrf
                                                             @method('POST')
-                                                            <button type="submit" class="btn btn--success">Selesaikan</button>
+                                                            <input type="hidden" name="cancel_reason" value="Dibatalkan oleh kasir">
+                                                            <button type="submit" class="btn btn--danger">Batalkan</button>
                                                         </form>
-                                                    @else
-                                                        <span class="row-hint">Menunggu pembayaran</span>
-                                                    @endif
-                                                    @break
+                                                        @break
 
-                                                @case('completed')
-                                                    <span class="row-hint">{{ $order->completed_at?->format('H:i') }} selesai</span>
-                                                    @break
+                                                    @case('confirmed')
+                                                        @if ($order->canBePaid())
+                                                            <form method="POST" action="{{ route('kasir.order.pay', $order) }}">
+                                                                @csrf
+                                                                @method('POST')
+                                                                <button type="submit" class="btn btn--success">Bayar</button>
+                                                            </form>
+                                                        @endif
 
-                                                @default
-                                                    <span class="row-hint">&mdash;</span>
-                                            @endswitch
+                                                        <form method="POST" action="{{ route('kasir.order.cancel', $order) }}"
+                                                              onsubmit="return confirm('Batalkan pesanan ini? Tindakan ini tidak dapat diurungkan.');">
+                                                            @csrf
+                                                            @method('POST')
+                                                            <input type="hidden" name="cancel_reason" value="Dibatalkan oleh kasir">
+                                                            <button type="submit" class="btn btn--danger">Batalkan</button>
+                                                        </form>
+                                                        @break
+
+                                                    @case('preparing')
+                                                        @if ($order->canBePaid())
+                                                            <form method="POST" action="{{ route('kasir.order.pay', $order) }}">
+                                                                @csrf
+                                                                @method('POST')
+                                                                <button type="submit" class="btn btn--success">Bayar</button>
+                                                            </form>
+                                                        @endif
+                                                        <span class="row-hint">Disiapkan dapur</span>
+                                                        @break
+
+                                                    @case('ready')
+                                                        @if ($order->canBePaid())
+                                                            <form method="POST" action="{{ route('kasir.order.pay', $order) }}">
+                                                                @csrf
+                                                                @method('POST')
+                                                                <button type="submit" class="btn btn--success">Bayar</button>
+                                                            </form>
+                                                        @elseif ($order->canBeCompleted())
+                                                            <form method="POST" action="{{ route('kasir.order.complete', $order) }}">
+                                                                @csrf
+                                                                @method('POST')
+                                                                <button type="submit" class="btn btn--success">Selesaikan</button>
+                                                            </form>
+                                                        @else
+                                                            <span class="row-hint">Menunggu pembayaran</span>
+                                                        @endif
+                                                        @break
+
+                                                    @case('completed')
+                                                        <span class="row-hint">{{ $order->completed_at?->format('H:i') }} selesai</span>
+                                                        @break
+
+                                                    @default
+                                                        <span class="row-hint">&mdash;</span>
+                                                @endswitch
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>
                             @endforeach
-
-                            <tr id="kasir-filter-empty" hidden>
-                                <td colspan="8">
-                                    <div class="filter-empty">Tidak ada pesanan dengan status ini.</div>
-                                </td>
-                            </tr>
                         </tbody>
                     </table>
                 </div>
@@ -395,35 +501,6 @@
 
             renderClock();
             window.setInterval(renderClock, 30000);
-
-            var filters = document.querySelectorAll('.status-tab');
-            var rows = document.querySelectorAll('.orders-table tbody tr[data-status]');
-            var emptyRow = document.getElementById('kasir-filter-empty');
-
-            filters.forEach(function (button) {
-                button.addEventListener('click', function () {
-                    var selected = button.dataset.filter;
-                    var visible = 0;
-
-                    filters.forEach(function (item) {
-                        item.classList.toggle('is-active', item === button);
-                    });
-
-                    rows.forEach(function (row) {
-                        var show = selected === 'all' || row.dataset.status === selected;
-
-                        row.hidden = !show;
-
-                        if (show) {
-                            visible += 1;
-                        }
-                    });
-
-                    if (emptyRow) {
-                        emptyRow.hidden = visible !== 0;
-                    }
-                });
-            });
         })();
     </script>
 @endpush

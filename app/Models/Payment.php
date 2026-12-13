@@ -12,8 +12,11 @@ class Payment extends Model
 
     protected $fillable = [
         'order_id',
+        'bill_id',
         'method',
         'amount',
+        'tendered_amount',
+        'change_amount',
         'status',
         'reference',
         'received_by',
@@ -22,12 +25,19 @@ class Payment extends Model
 
     protected $casts = [
         'amount' => 'integer',
+        'tendered_amount' => 'integer',
+        'change_amount' => 'integer',
         'paid_at' => 'datetime',
     ];
 
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
+    }
+
+    public function bill(): BelongsTo
+    {
+        return $this->belongsTo(Bill::class);
     }
 
     public function receivedBy(): BelongsTo

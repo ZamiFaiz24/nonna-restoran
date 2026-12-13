@@ -88,7 +88,13 @@ class OrderMonitoringController extends Controller
      */
     public function show(Order $order): View
     {
-        $order->load(['table', 'items', 'payments.receivedBy', 'confirmedBy']);
+        $order->load([
+            'table',
+            'items',
+            'payments.receivedBy',
+            'confirmedBy',
+            'tableSession.bill.payments.receivedBy',
+        ]);
 
         return view('admin.orders.show', compact('order'));
     }
