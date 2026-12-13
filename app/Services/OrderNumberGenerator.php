@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Order;
 use App\Models\OrderCounter;
 use Illuminate\Support\Facades\DB;
 
@@ -16,24 +17,38 @@ class OrderNumberGenerator
      */
     public static function generate(): string
     {
+        $date = now()->toDateString();
         $today = now()->format('Ymd');
-        $prefix = self::PREFIX . '-' . substr($today, 2); // ORD-261205
+        $prefix = self::PREFIX.'-'.substr($today, 2);
+        $prefixLength = strlen($prefix) + 1;
 
-        return DB::transaction(function () use ($today, $prefix) {
-            $counter = OrderCounter::where('date', $today)->lockForUpdate()->first();
+        return DB::transaction(function () use ($date, $prefix, $prefixLength): string {
+            OrderCounter::query()->insertOrIgnore([
+                'date' => $date,
+                'last_number' => 0,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
 
-            if (! $counter) {
-                $counter = OrderCounter::create([
-                    'date' => $today,
-                    'last_number' => 1,
-                ]);
-                $number = 1;
-            } else {
-                $counter->increment('last_number');
-                $number = $counter->fresh()->last_number;
+            $counter = OrderCounter::query()
+                ->where('date', $date)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $maxExisting = Order::query()
+                ->where('number', 'like', $prefix.'-%')
+                ->pluck('number')
+                ->map(fn (string $number): int => (int) substr($number, $prefixLength))
+                ->max() ?? 0;
+
+            if ($counter->last_number < $maxExisting) {
+                $counter->last_number = $maxExisting;
+                $counter->save();
             }
 
-            return sprintf('%s-%03d', $prefix, $number);
-        }, 3); // retry maksimal 3x jika benturan
+            $counter->increment('last_number');
+
+            return sprintf('%s-%03d', $prefix, $counter->fresh()->last_number);
+        }, 3);
     }
 }
