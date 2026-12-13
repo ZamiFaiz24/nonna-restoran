@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -17,6 +16,7 @@ class DatabaseSeeder extends Seeder
             MenuSeeder::class,
             BookingSeeder::class,
             OrderSeeder::class,
+            BillSeeder::class,
         ]);
     }
 }

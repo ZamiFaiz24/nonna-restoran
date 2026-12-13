@@ -8,12 +8,18 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\RestaurantTable;
+use App\Models\TableSession;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 
 class OrderSeeder extends Seeder
 {
+    /**
+     * @var array<int, int>
+     */
+    private array $activeSessionIds = [];
+
     public function run(): void
     {
         $menus = Menu::query()->get(['id', 'name', 'price']);
@@ -92,6 +98,9 @@ class OrderSeeder extends Seeder
 
                 $customerName = $booking?->name ?: fake()->name();
                 $tableId = $booking?->table_id ?: $tableIds->random();
+                $tableSessionId = $isDemoDay && $isActive && $paymentStatus === 'unpaid'
+                    ? $this->activeSessionIdFor((int) $tableId, $createdAt)
+                    : null;
 
                 $sequence++;
                 $number = sprintf('ORD-%s-%03d', $day->format('ymd'), $sequence);
@@ -99,6 +108,7 @@ class OrderSeeder extends Seeder
                 $order = Order::factory()->create([
                     'number' => $number,
                     'table_id' => $tableId,
+                    'table_session_id' => $tableSessionId,
                     'customer_name' => $customerName,
                     'status' => $status,
                     'payment_status' => $paymentStatus,
@@ -173,6 +183,32 @@ class OrderSeeder extends Seeder
                 }
             }
         }
+    }
+
+    private function activeSessionIdFor(int $tableId, Carbon $openedAt): int
+    {
+        if (isset($this->activeSessionIds[$tableId])) {
+            return $this->activeSessionIds[$tableId];
+        }
+
+        $session = TableSession::query()
+            ->where('restaurant_table_id', $tableId)
+            ->whereNull('closed_at')
+            ->first();
+
+        if ($session === null) {
+            $session = TableSession::query()->create([
+                'restaurant_table_id' => $tableId,
+                'status' => 'open',
+                'opened_at' => $openedAt,
+            ]);
+
+            RestaurantTable::query()
+                ->whereKey($tableId)
+                ->update(['status' => 'occupied']);
+        }
+
+        return $this->activeSessionIds[$tableId] = $session->id;
     }
 
     private function statusForDay(Carbon $day, Carbon $variationStart): string
