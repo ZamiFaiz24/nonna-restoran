@@ -56,6 +56,7 @@
                     <th>Kapasitas</th>
                     <th>Status</th>
                     <th>QR Token</th>
+                    <th>Aksi QR</th>
                     <th>Aksi</th>
                 </tr>
             </thead>
@@ -82,6 +83,9 @@
                             @endif
                         </td>
                         <td>
+                            <a class="btn btn--brand btn--sm" href="{{ route('admin.tables.qr', $table) }}">Unduh QR</a>
+                        </td>
+                        <td>
                             <div class="actions">
                                 <a class="btn btn--muted btn--sm" href="{{ route('admin.tables.edit', $table) }}">Edit</a>
                                 <form method="POST" action="{{ route('admin.tables.destroy', $table) }}" onsubmit="return confirm('Hapus meja ini?')">
@@ -94,7 +98,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="muted">Belum ada meja.</td>
+                        <td colspan="7" class="muted">Belum ada meja.</td>
                     </tr>
                 @endforelse
             </tbody>

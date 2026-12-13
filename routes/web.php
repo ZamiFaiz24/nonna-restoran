@@ -192,6 +192,7 @@ Route::prefix('admin')
         Route::resource('categories', CategoryController::class)->except(['show']);
         Route::resource('menus', MenuController::class)->except(['show']);
         Route::resource('tables', TableController::class)->except(['show']);
+        Route::get('tables/{table}/qr', [TableController::class, 'qrDownload'])->name('tables.qr');
         Route::resource('users', UserController::class)->except(['show']);
         Route::resource('settings', SettingController::class)->except(['show', 'create']);
     });
