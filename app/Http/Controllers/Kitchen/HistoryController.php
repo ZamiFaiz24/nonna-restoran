@@ -35,13 +35,33 @@ class HistoryController extends Controller
         }
 
         $query = Order::query()
-            ->with(['items', 'table'])
+            ->with([
+                'items' => fn ($query) => $query->orderBy('id'),
+                'table',
+            ])
             ->whereIn('status', ['ready', 'completed'])
-            ->when($from !== null, fn (Builder $query): Builder => $query->where('created_at', '>=', $from))
-            ->when($to !== null, fn (Builder $query): Builder => $query->where('created_at', '<=', $to))
+            ->when(
+                $from !== null,
+                fn (Builder $query): Builder => $query->whereRaw('COALESCE(completed_at, updated_at) >= ?', [$from])
+            )
+            ->when(
+                $to !== null,
+                fn (Builder $query): Builder => $query->whereRaw('COALESCE(completed_at, updated_at) <= ?', [$to])
+            )
             ->when(
                 ! empty($validated['search']),
-                fn (Builder $query): Builder => $query->where('number', 'like', '%'.$validated['search'].'%')
+                function (Builder $query) use ($validated): Builder {
+                    $needle = '%'.$validated['search'].'%';
+
+                    return $query->where(function (Builder $query) use ($needle): void {
+                        $query->where('number', 'like', $needle)
+                            ->orWhere('customer_name', 'like', $needle)
+                            ->orWhereHas(
+                                'table',
+                                fn (Builder $query): Builder => $query->where('number', 'like', $needle)
+                            );
+                    });
+                }
             );
 
         $stats = [
@@ -53,8 +73,8 @@ class HistoryController extends Controller
         ];
 
         $orders = $query
-            ->orderByDesc('completed_at')
-            ->orderByDesc('updated_at')
+            ->orderByRaw('COALESCE(completed_at, updated_at) DESC')
+            ->orderByDesc('id')
             ->limit(200)
             ->get();
 

@@ -56,6 +56,7 @@
         .kh-empty__icon{display:flex;align-items:center;justify-content:center;width:64px;height:64px;margin-bottom:.35rem;border-radius:50%;background:var(--brand-soft);color:var(--brand)}
         .kh-empty strong{color:var(--ink);font-size:1.02rem}
         .kh-empty p{margin:0;max-width:42ch;font-size:.84rem}
+        .kh-empty .kh-btn{margin-top:.55rem}
         .kh-alert{margin-bottom:1rem;padding:.75rem 1rem;border:1px solid #FECACA;border-radius:10px;background:#FEF2F2;color:#991B1B;font-size:.82rem}
         .kh-alert ul{margin:.25rem 0 0;padding-left:1.1rem}
         @media (max-width:640px){.kh-head h1{font-size:1.4rem}.kh-filter{width:100%}.kh-filter label{flex:1 1 130px}.kh-filter__search{flex:1 1 100%}.kh-filter .kh-btn{flex:1 1 auto}}
@@ -69,7 +70,7 @@
             <div>
                 <p class="eyebrow">Kitchen Display</p>
                 <h1>Riwayat Dapur</h1>
-                <p class="page-sub">Pesanan yang sudah siap atau selesai diproses.</p>
+                <p class="page-sub">Pesanan yang sudah siap atau selesai diproses. Filter tanggal mengikuti waktu siap/selesai.</p>
             </div>
         </header>
 
@@ -87,16 +88,16 @@
         <form method="GET" action="{{ route('kitchen.history.index') }}" class="kh-filter">
             <label class="kh-filter__search">
                 Cari pesanan
-                <input type="search" name="search" value="{{ $search }}" placeholder="Nomor pesanan" autocomplete="off">
+                <input type="search" name="search" value="{{ $search }}" placeholder="Nomor, pelanggan, atau meja" autocomplete="off">
             </label>
 
             <label>
-                Dari tanggal
+                Aktivitas dari
                 <input type="date" name="from" value="{{ $from?->format('Y-m-d') }}">
             </label>
 
             <label>
-                Sampai tanggal
+                Aktivitas sampai
                 <input type="date" name="to" value="{{ $to?->format('Y-m-d') }}">
             </label>
 
@@ -160,8 +161,14 @@
                             <path d="M17 14v7"/>
                         </svg>
                     </span>
-                    <strong>Belum ada riwayat</strong>
-                    <p>Pesanan yang telah siap atau selesai akan muncul di sini.</p>
+                    @if ($from !== null || $to !== null || filled($search))
+                        <strong>Tidak ada riwayat pada filter ini</strong>
+                        <p>Coba ubah rentang tanggal atau kata kunci pencarian.</p>
+                        <a href="{{ route('kitchen.history.index') }}" class="kh-btn kh-btn--ghost">Reset filter</a>
+                    @else
+                        <strong>Belum ada riwayat</strong>
+                        <p>Pesanan yang telah siap atau selesai akan muncul di sini.</p>
+                    @endif
                 </div>
             @else
                 <div class="kh-table-wrap">
@@ -173,7 +180,7 @@
                                 <th scope="col">Pelanggan</th>
                                 <th scope="col">Item</th>
                                 <th scope="col">Status</th>
-                                <th scope="col">Waktu</th>
+                                <th scope="col">Aktivitas</th>
                                 <th scope="col" class="is-num">Total</th>
                             </tr>
                         </thead>

@@ -14,9 +14,13 @@ class OrderController extends Controller
     public function index(): View
     {
         $orders = Order::query()
-            ->with(['items', 'table'])
+            ->with([
+                'items' => fn ($query) => $query->orderBy('id'),
+                'table',
+            ])
             ->whereIn('status', ['confirmed', 'preparing'])
             ->orderBy('confirmed_at')
+            ->orderBy('id')
             ->get();
 
         $stats = [
