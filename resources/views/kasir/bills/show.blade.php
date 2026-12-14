@@ -83,7 +83,8 @@
         .bill-item__note{display:block;margin-top:.08rem;color:var(--muted);font-size:.72rem}
         .bill-summary{display:flex;flex-direction:column;gap:.35rem}
         .bill-summary__row{display:flex;justify-content:space-between;gap:1rem;padding:.35rem 0;border-bottom:1px dashed var(--line);font-size:.9rem}
-        .bill-summary__row--total{border-bottom:0;border-top:1px solid var(--line);margin-top:.2rem;padding-top:.65rem;font-size:1.08rem;font-weight:800}
+        .bill-summary__row--total{border-bottom:0;border-top:1px solid var(--line);margin-top:.2rem;padding-top:.65rem;font-size:1rem;font-weight:800;align-items:baseline}
+        .bill-summary__total-value{font-size:1.4rem;font-weight:800;letter-spacing:-.02em;line-height:1.1;color:var(--brand);white-space:nowrap}
         .bill-divider{height:1px;margin:1rem 0;background:var(--line)}
         .bill-subhead{margin:0 0 .25rem;font-size:.88rem;font-weight:800}
         .bill-muted{margin:0;color:var(--muted);font-size:.78rem;line-height:1.5}
@@ -94,19 +95,44 @@
         .bill-payment__sub{display:block;margin-top:.16rem;color:var(--muted);font-size:.72rem}
         .bill-payment__amount{text-align:right;white-space:nowrap;font-weight:700}
         .bill-payment--empty{color:var(--muted)}
-        .pay-head,.pay-row{display:grid;grid-template-columns:128px minmax(0,1fr) minmax(0,1fr) 112px 36px;gap:.45rem;align-items:center}
-        .pay-head{margin-bottom:.35rem;color:var(--muted);font-size:.66rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
-        .pay-row{margin-bottom:.55rem}
-        .pay-row input,.pay-row select{width:100%;min-height:38px;padding:.4rem .55rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:.84rem}
-        .pay-row input:focus,.pay-row select:focus{outline:2px solid var(--brand-soft);outline-offset:1px;border-color:var(--brand)}
-        .pay-row input:disabled{background:var(--surface-muted);opacity:.55}
-        .pay-row__change{font-size:.76rem;color:var(--muted);text-align:right;white-space:nowrap}
-        .pay-row__remove{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--muted);cursor:pointer;font-size:1.1rem;line-height:1}
-        .pay-row__remove:hover{border-color:#FCA5A5;color:#B91C1C;background:#FEF2F2}
-        .pay-total{display:flex;justify-content:space-between;gap:1rem;margin-top:.65rem;padding-top:.65rem;border-top:1px solid var(--line);font-size:.86rem}
+        .pay-form{margin-top:.9rem}
+        .pay-card{display:flex;flex-direction:column;gap:.75rem;padding:.85rem;margin-bottom:.75rem;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+        .pay-card__head{display:flex;align-items:flex-end;gap:.65rem}
+        .pay-card__method{flex:1 1 auto;min-width:0}
+        .pay-card__remove{display:inline-flex;align-items:center;justify-content:center;gap:.3rem;min-height:38px;padding:.4rem .7rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--danger);font:inherit;font-size:.76rem;font-weight:800;white-space:nowrap;cursor:pointer}
+        .pay-card__remove:hover{border-color:var(--danger);background:var(--danger-soft)}
+        .pay-card__fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+        .pay-field{display:flex;flex-direction:column;gap:.28rem;min-width:0}
+        .pay-field[hidden]{display:none}
+        .pay-field__label{color:var(--muted);font-size:.66rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+        .pay-input{width:100%;min-height:38px;padding:.45rem .6rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:.86rem;font-variant-numeric:tabular-nums}
+        .pay-input:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
+        .pay-input:disabled{background:var(--canvas);opacity:.55;cursor:not-allowed}
+        .pay-input::-webkit-outer-spin-button,.pay-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+        .pay-input{-moz-appearance:textfield;appearance:textfield}
+        .pay-change{display:flex;flex-direction:column;gap:.12rem;padding:.55rem .65rem;border:1px solid var(--line);border-radius:9px;background:var(--canvas)}
+        .pay-change__label{color:var(--muted);font-size:.66rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+        .pay-change__value{font-size:1.12rem;font-weight:800;line-height:1.2;color:var(--muted)}
+        .pay-change__value.is-valid{color:var(--basil)}
+        .pay-change__value.is-invalid{color:var(--danger)}
+        .pay-change__error{margin:0;color:var(--danger);font-size:.72rem;font-weight:700}
+        .pay-total{display:flex;justify-content:space-between;gap:1rem;margin-top:.45rem;padding-top:.45rem;border-top:1px solid var(--line);font-size:.86rem}
         .pay-total strong{font-weight:800}
-        .bill-note.pay-difference{margin-top:.65rem;margin-bottom:0}
+        .pay-total--grand strong{color:var(--brand);font-size:1.15rem}
+        .pay-difference{display:flex;align-items:center;gap:.4rem;margin-top:.75rem;padding:.7rem .85rem;border:1px solid transparent;border-radius:9px;font-size:.82rem;font-weight:800;line-height:1.4}
+        .pay-difference--success{border-color:var(--badge--success);background:var(--badge--success);color:var(--basil)}
+        .pay-difference--danger{border-color:var(--badge--danger);background:var(--badge--danger);color:var(--danger)}
+        .pay-difference--success:empty::before{content:"✓";font-size:1rem;line-height:1}
+        .pay-history-wrap{overflow-x:auto;margin-top:.35rem}
+        .pay-history{width:100%;min-width:680px;border-collapse:collapse;font-size:.82rem}
+        .pay-history th{white-space:nowrap;padding:.55rem .6rem;border-bottom:1px solid var(--line);color:var(--muted);font-size:.66rem;font-weight:800;letter-spacing:.05em;text-align:left;text-transform:uppercase}
+        .pay-history td{padding:.6rem;border-bottom:1px dashed var(--line);vertical-align:top}
+        .pay-history tr:last-child td{border-bottom:0}
+        .pay-history .is-num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+        .pay-history__meta{display:block;margin-top:.15rem;color:var(--muted);font-size:.7rem;white-space:nowrap}
+        .pay-history__reference{max-width:200px;white-space:normal;word-break:break-word}
         .bill-actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1rem}
+        .bill-actions .btn--success{flex:1 1 180px}
         .bill-note{display:flex;align-items:flex-start;gap:.5rem;padding:.7rem .85rem;border:1px solid transparent;border-radius:9px;font-size:.82rem;line-height:1.5;margin-bottom:.85rem}
         .bill-note__icon{flex:0 0 auto;margin-top:1px}
         .bill-note--warn{border-color:#FDE68A;background:#FFFBEB;color:#92400E}
@@ -117,6 +143,7 @@
         .bill-error-list{margin:.35rem 0 0;padding-left:1.1rem}
         .bill-detail .btn{display:inline-flex;align-items:center;justify-content:center;gap:.3rem;padding:.42rem .8rem;border:1px solid transparent;border-radius:999px;font:inherit;font-size:.76rem;font-weight:800;line-height:1.2;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .15s ease}
         .bill-detail .btn:active{transform:translateY(1px)}
+        .bill-detail .btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
         .bill-detail .btn--brand{background:var(--brand);color:#FFFFFF;box-shadow:0 6px 14px rgba(194,65,12,.22)}
         .bill-detail .btn--brand:hover{background:var(--brand-strong)}
         .bill-detail .btn--success{background:var(--basil);color:#FFFFFF;box-shadow:0 6px 14px rgba(21,128,61,.2)}
@@ -129,13 +156,13 @@
         .bill-detail .btn--block{width:100%}
         .bill-detail .btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
         @media (max-width:1000px){.bill-detail__grid{grid-template-columns:1fr}}
+        @media (max-width:575.98px){
+            .pay-card__fields{grid-template-columns:1fr}
+            .pay-card__head{align-items:stretch;flex-direction:column}
+            .pay-card__remove{width:100%}
+        }
         @media (max-width:620px){
             .bill-detail__head{align-items:flex-start;flex-direction:column}
-            .pay-head{display:none}
-            .pay-row{grid-template-columns:1fr 1fr}
-            .pay-row select{grid-column:1 / -1}
-            .pay-row__change{grid-column:1 / -1;text-align:left}
-            .pay-row__remove{width:100%}
         }
     </style>
 @endpush
@@ -143,46 +170,70 @@
 @push('scripts')
     <script>
         (function () {
+            'use strict';
+
+            var form = document.getElementById('bill-payment-form');
             var rows = document.getElementById('payment-rows');
             var addButton = document.getElementById('add-payment-row');
+            var submitButton = document.getElementById('payment-submit');
+            var allocatedEl = document.getElementById('payment-allocated');
+            var differenceEl = document.getElementById('payment-difference');
 
-            if (!rows || !addButton) {
+            if (!form || !rows || !addButton || !submitButton || !allocatedEl || !differenceEl) {
                 return;
             }
 
-            var total = Number(rows.dataset.total || 0);
-            var allocatedEl = document.getElementById('payment-allocated');
-            var differenceEl = document.getElementById('payment-difference');
-            var nextIndex = 1;
+            var total = parseInt(rows.dataset.total || '0', 10) || 0;
+            var nextIndex = rows.querySelectorAll('[data-row]').length;
 
             var formatRupiah = function (value) {
-                return 'Rp ' + new Intl.NumberFormat('id-ID').format(Number(value) || 0);
+                return 'Rp ' + new Intl.NumberFormat('id-ID').format(Math.max(0, Math.trunc(Number(value) || 0)));
+            };
+
+            var formatThousands = function (digits) {
+                return String(digits).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            };
+
+            var normalizeMoneyInput = function (input) {
+                var digits = input.value.replace(/\D/g, '');
+                var raw = digits === '' ? '' : String(parseInt(digits, 10));
+
+                input.dataset.raw = raw;
+                input.value = raw === '' ? '' : formatThousands(raw);
+                input.setCustomValidity('');
+
+                if (document.activeElement === input) {
+                    input.setSelectionRange(input.value.length, input.value.length);
+                }
+            };
+
+            var rawInt = function (input) {
+                var value = Number(input.dataset.raw);
+
+                return Number.isFinite(value) ? Math.trunc(value) : 0;
             };
 
             var updateSummary = function () {
-                var sum = 0;
+                var allocated = 0;
 
                 rows.querySelectorAll('[data-row]').forEach(function (row) {
-                    sum += Number(row.querySelector('[data-amount]').value || 0);
+                    allocated += rawInt(row.querySelector('[data-amount]'));
                 });
 
-                var difference = total - sum;
+                allocatedEl.textContent = formatRupiah(allocated);
 
-                if (allocatedEl) {
-                    allocatedEl.textContent = formatRupiah(sum);
-                }
+                var difference = allocated - total;
 
-                if (differenceEl) {
-                    if (difference === 0) {
-                        differenceEl.textContent = 'Pembayaran pas.';
-                        differenceEl.className = 'bill-note pay-difference bill-note--success';
-                    } else if (difference > 0) {
-                        differenceEl.textContent = 'Kurang ' + formatRupiah(difference);
-                        differenceEl.className = 'bill-note pay-difference bill-note--warn';
-                    } else {
-                        differenceEl.textContent = 'Lebih ' + formatRupiah(Math.abs(difference));
-                        differenceEl.className = 'bill-note pay-difference bill-note--danger';
-                    }
+                if (difference === 0) {
+                    differenceEl.textContent = '';
+                    differenceEl.className = 'pay-difference pay-difference--success';
+                    differenceEl.setAttribute('aria-label', 'Pembayaran pas');
+                    submitButton.disabled = false;
+                } else {
+                    differenceEl.textContent = (difference > 0 ? 'Lebih ' : 'Kurang ') + formatRupiah(Math.abs(difference));
+                    differenceEl.className = 'pay-difference pay-difference--danger';
+                    differenceEl.setAttribute('aria-label', differenceEl.textContent);
+                    submitButton.disabled = true;
                 }
             };
 
@@ -190,27 +241,63 @@
                 var method = row.querySelector('[data-method]').value;
                 var amountInput = row.querySelector('[data-amount]');
                 var tenderedInput = row.querySelector('[data-tendered]');
+                var referenceWrap = row.querySelector('[data-reference-wrap]');
+                var referenceInput = row.querySelector('[data-reference]');
                 var changeEl = row.querySelector('[data-change]');
-                var amount = Number(amountInput.value || 0);
+                var errorEl = row.querySelector('[data-change-error]');
+                var amount = rawInt(amountInput);
 
                 if (method === 'cash') {
-                    tenderedInput.disabled = false;
-
-                    if (tenderedInput.value === '') {
-                        tenderedInput.value = amount;
+                    if (referenceWrap) {
+                        referenceWrap.hidden = true;
                     }
 
-                    var tendered = Number(tenderedInput.value || 0);
-                    var change = tendered - amount;
+                    if (referenceInput) {
+                        referenceInput.required = false;
+                        referenceInput.value = '';
+                    }
 
-                    changeEl.textContent = change >= 0
-                        ? 'Kembali ' + formatRupiah(change)
-                        : 'Kurang ' + formatRupiah(Math.abs(change));
-                    changeEl.style.color = change >= 0 ? 'var(--muted)' : '#B91C1C';
+                    tenderedInput.disabled = false;
+
+                    if (amount <= 0) {
+                        changeEl.textContent = '—';
+                        changeEl.classList.remove('is-valid', 'is-invalid');
+                        errorEl.hidden = true;
+                        errorEl.textContent = '';
+                    } else {
+                        var tendered = rawInt(tenderedInput);
+                        var shortfall = Math.max(0, amount - tendered);
+                        var change = Math.max(0, tendered - amount);
+
+                        changeEl.textContent = formatRupiah(change);
+                        changeEl.classList.toggle('is-valid', shortfall === 0);
+                        changeEl.classList.toggle('is-invalid', shortfall > 0);
+
+                        if (shortfall > 0) {
+                            errorEl.hidden = false;
+                            errorEl.textContent = 'Uang diterima kurang ' + formatRupiah(shortfall) + '.';
+                        } else {
+                            errorEl.hidden = true;
+                            errorEl.textContent = '';
+                        }
+                    }
                 } else {
+                    if (referenceWrap) {
+                        referenceWrap.hidden = false;
+                    }
+
+                    if (referenceInput) {
+                        referenceInput.required = true;
+                    }
+
                     tenderedInput.disabled = true;
                     tenderedInput.value = '';
-                    changeEl.textContent = '';
+                    tenderedInput.dataset.raw = '';
+
+                    changeEl.textContent = '—';
+                    changeEl.classList.remove('is-valid', 'is-invalid');
+                    errorEl.hidden = true;
+                    errorEl.textContent = '';
                 }
 
                 updateSummary();
@@ -218,10 +305,24 @@
 
             var bindRow = function (row) {
                 row.querySelectorAll('input, select').forEach(function (input) {
-                    input.addEventListener('input', function () {
-                        updateRow(row);
-                    });
+                    if (input.matches('[data-amount], [data-tendered]')) {
+                        normalizeMoneyInput(input);
+
+                        input.addEventListener('input', function () {
+                            normalizeMoneyInput(input);
+                            updateRow(row);
+                        });
+                    } else {
+                        input.addEventListener('input', function () {
+                            updateRow(row);
+                        });
+                    }
+
                     input.addEventListener('change', function () {
+                        if (input.matches('[data-amount], [data-tendered]')) {
+                            normalizeMoneyInput(input);
+                        }
+
                         updateRow(row);
                     });
                 });
@@ -229,18 +330,39 @@
 
             var addRow = function () {
                 var row = document.createElement('div');
-                row.className = 'pay-row';
+                row.className = 'pay-card';
                 row.setAttribute('data-row', '');
                 row.innerHTML = ''
-                    + '<select name="payments[' + nextIndex + '][method]" data-method aria-label="Metode pembayaran">'
-                    + '  <option value="cash">Tunai</option>'
-                    + '  <option value="card">Kartu</option>'
-                    + '  <option value="qris">QRIS</option>'
-                    + '</select>'
-                    + '<input type="number" name="payments[' + nextIndex + '][amount]" data-amount min="1" step="1" inputmode="numeric" placeholder="Nominal" value="0" aria-label="Nominal pembayaran">'
-                    + '<input type="number" name="payments[' + nextIndex + '][tendered_amount]" data-tendered min="0" step="1" inputmode="numeric" placeholder="Uang diterima" value="" aria-label="Uang tunai diterima">'
-                    + '<span class="pay-row__change" data-change></span>'
-                    + '<button type="button" class="pay-row__remove" data-remove title="Hapus metode">&times;</button>';
+                    + '<div class="pay-card__head">'
+                    +   '<label class="pay-field pay-card__method">'
+                    +     '<span class="pay-field__label">Metode</span>'
+                    +     '<select name="payments[' + nextIndex + '][method]" data-method class="pay-input" aria-label="Metode pembayaran">'
+                    +       '<option value="cash">Tunai</option>'
+                    +       '<option value="card">Kartu</option>'
+                    +       '<option value="qris">QRIS</option>'
+                    +     '</select>'
+                    +   '</label>'
+                    +   '<button type="button" class="pay-card__remove" data-remove aria-label="Hapus pembayaran"><span aria-hidden="true">×</span> Hapus</button>'
+                    + '</div>'
+                    + '<div class="pay-card__fields">'
+                    +   '<label class="pay-field">'
+                    +     '<span class="pay-field__label">Nominal</span>'
+                    +     '<input type="text" class="pay-input" name="payments[' + nextIndex + '][amount]" data-amount data-raw="" inputmode="numeric" autocomplete="off" placeholder="Nominal" value="" aria-label="Nominal pembayaran" required>'
+                    +   '</label>'
+                    +   '<label class="pay-field">'
+                    +     '<span class="pay-field__label">Uang diterima</span>'
+                    +     '<input type="text" class="pay-input" name="payments[' + nextIndex + '][tendered_amount]" data-tendered data-raw="" inputmode="numeric" autocomplete="off" placeholder="Uang diterima" value="" aria-label="Uang tunai diterima">'
+                    +   '</label>'
+                    + '</div>'
+                    + '<label class="pay-field pay-reference" data-reference-wrap hidden>'
+                    +   '<span class="pay-field__label">Referensi</span>'
+                    +   '<input type="text" class="pay-input" name="payments[' + nextIndex + '][reference]" data-reference maxlength="64" autocomplete="off" placeholder="Nomor approval / ref QRIS" value="" aria-label="Referensi pembayaran">'
+                    + '</label>'
+                    + '<div class="pay-change">'
+                    +   '<span class="pay-change__label">Kembalian</span>'
+                    +   '<strong class="pay-change__value" data-change>—</strong>'
+                    +   '<p class="pay-change__error" data-change-error hidden></p>'
+                    + '</div>';
 
                 rows.appendChild(row);
                 bindRow(row);
@@ -254,6 +376,29 @@
             });
 
             addButton.addEventListener('click', addRow);
+
+            form.addEventListener('submit', function (event) {
+                var invalidAmount = null;
+
+                rows.querySelectorAll('[data-amount]').forEach(function (input) {
+                    input.setCustomValidity('');
+
+                    if (rawInt(input) < 1) {
+                        input.setCustomValidity('Nominal harus lebih dari 0.');
+                        invalidAmount = invalidAmount || input;
+                    }
+                });
+
+                if (invalidAmount) {
+                    event.preventDefault();
+                    invalidAmount.reportValidity();
+                    return;
+                }
+
+                rows.querySelectorAll('[data-amount], [data-tendered]').forEach(function (input) {
+                    input.value = input.dataset.raw || '';
+                });
+            });
 
             rows.addEventListener('click', function (event) {
                 var removeButton = event.target.closest('[data-remove]');
@@ -384,7 +529,7 @@
                         </div>
                         <div class="bill-summary__row bill-summary__row--total">
                             <span>Total</span>
-                            <span>Rp {{ number_format($bill->total, 0, ',', '.') }}</span>
+                            <span class="bill-summary__total-value">Rp {{ number_format($bill->total, 0, ',', '.') }}</span>
                         </div>
                     </div>
 
@@ -407,31 +552,139 @@
                             Untuk tunai, isi uang diterima agar kembalian dihitung otomatis.
                         </p>
 
-                        <form method="POST" action="{{ route('kasir.bills.pay', $bill) }}" id="bill-payment-form">
+                        @if (session('error'))
+                            <div class="bill-note bill-note--danger" role="alert">
+                                <svg class="bill-note__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <path d="M12 8v5M12 16h.01"/>
+                                </svg>
+                                <span>{{ session('error') }}</span>
+                            </div>
+                        @endif
+
+                        @error('payments')
+                            <div class="bill-note bill-note--danger" role="alert">
+                                <svg class="bill-note__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <path d="M12 8v5M12 16h.01"/>
+                                </svg>
+                                <span>{{ $message }}</span>
+                            </div>
+                        @enderror
+
+                        @php
+                            $digitsOnly = static function ($value): string {
+                                return is_scalar($value) ? (string) preg_replace('/\D/', '', (string) $value) : '';
+                            };
+
+                            $defaultPayments = [[
+                                'method' => 'cash',
+                                'amount' => (int) $bill->total,
+                                'tendered_amount' => (int) $bill->total,
+                            ]];
+                            $paymentRows = old('payments', $defaultPayments);
+
+                            if (! is_array($paymentRows) || $paymentRows === []) {
+                                $paymentRows = $defaultPayments;
+                            }
+
+                            $paymentRows = array_values($paymentRows);
+                            $initialAllocated = 0;
+
+                            foreach ($paymentRows as $paymentRow) {
+                                $initialAmount = is_array($paymentRow)
+                                    ? $digitsOnly($paymentRow['amount'] ?? null)
+                                    : '';
+                                $initialAllocated += $initialAmount === '' ? 0 : (int) $initialAmount;
+                            }
+
+                            $initialDifference = $initialAllocated - (int) $bill->total;
+                            $initialDifferenceLabel = $initialDifference === 0
+                                ? ''
+                                : ($initialDifference > 0 ? 'Lebih ' : 'Kurang ')
+                                    .'Rp '.number_format(abs($initialDifference), 0, ',', '.');
+                            $initialDifferenceClass = $initialDifference === 0
+                                ? 'pay-difference pay-difference--success'
+                                : 'pay-difference pay-difference--danger';
+                            $initialDifferenceAria = $initialDifference === 0 ? 'Pembayaran pas' : $initialDifferenceLabel;
+                        @endphp
+
+                        <form method="POST" action="{{ route('kasir.bills.pay', $bill) }}" id="bill-payment-form" class="pay-form">
                             @csrf
 
-                            <div class="pay-head" aria-hidden="true">
-                                <span>Metode</span>
-                                <span>Nominal</span>
-                                <span>Uang diterima</span>
-                                <span>Kembalian</span>
-                                <span></span>
-                            </div>
+                            <div id="payment-rows" data-total="{{ (int) $bill->total }}">
+                                @foreach ($paymentRows as $index => $payment)
+                                    @php
+                                        $payment = is_array($payment) ? $payment : [];
+                                        $rowMethod = is_string($payment['method'] ?? null) ? $payment['method'] : 'cash';
 
-                            <div id="payment-rows" data-total="{{ $bill->total }}">
-                                <div class="pay-row" data-row>
-                                    <select name="payments[0][method]" data-method aria-label="Metode pembayaran">
-                                        <option value="cash">Tunai</option>
-                                        <option value="card">Kartu</option>
-                                        <option value="qris">QRIS</option>
-                                    </select>
-                                    <input type="number" name="payments[0][amount]" data-amount min="1" step="1" inputmode="numeric"
-                                           value="{{ $bill->total }}" placeholder="Nominal" aria-label="Nominal pembayaran">
-                                    <input type="number" name="payments[0][tendered_amount]" data-tendered min="0" step="1" inputmode="numeric"
-                                           value="{{ $bill->total }}" placeholder="Uang diterima" aria-label="Uang tunai diterima">
-                                    <span class="pay-row__change" data-change></span>
-                                    <button type="button" class="pay-row__remove" data-remove title="Hapus metode">&times;</button>
-                                </div>
+                                        if (! in_array($rowMethod, ['cash', 'card', 'qris'], true)) {
+                                            $rowMethod = 'cash';
+                                        }
+
+                                        $rowAmountRaw = $digitsOnly($payment['amount'] ?? null);
+                                        $rowTenderedRaw = $digitsOnly($payment['tendered_amount'] ?? null);
+                                        $rowReference = is_scalar($payment['reference'] ?? null)
+                                            ? trim((string) $payment['reference'])
+                                            : '';
+
+                                        if ($rowMethod !== 'cash') {
+                                            $rowTenderedRaw = '';
+                                        } else {
+                                            $rowReference = '';
+                                        }
+
+                                        $rowAmountDisplay = $rowAmountRaw === ''
+                                            ? ''
+                                            : number_format((int) $rowAmountRaw, 0, ',', '.');
+                                        $rowTenderedDisplay = $rowTenderedRaw === ''
+                                            ? ''
+                                            : number_format((int) $rowTenderedRaw, 0, ',', '.');
+                                    @endphp
+
+                                    <div class="pay-card" data-row>
+                                        <div class="pay-card__head">
+                                            <label class="pay-field pay-card__method">
+                                                <span class="pay-field__label">Metode</span>
+                                                <select name="payments[{{ $index }}][method]" data-method class="pay-input" aria-label="Metode pembayaran">
+                                                    <option value="cash" @selected($rowMethod === 'cash')>Tunai</option>
+                                                    <option value="card" @selected($rowMethod === 'card')>Kartu</option>
+                                                    <option value="qris" @selected($rowMethod === 'qris')>QRIS</option>
+                                                </select>
+                                            </label>
+
+                                            <button type="button" class="pay-card__remove" data-remove aria-label="Hapus pembayaran">
+                                                <span aria-hidden="true">&times;</span> Hapus
+                                            </button>
+                                        </div>
+
+                                        <div class="pay-card__fields">
+                                            <label class="pay-field">
+                                                <span class="pay-field__label">Nominal</span>
+                                                <input type="text" class="pay-input" name="payments[{{ $index }}][amount]" data-amount data-raw="{{ $rowAmountRaw }}" inputmode="numeric" autocomplete="off"
+                                                       value="{{ $rowAmountDisplay }}" placeholder="Nominal" aria-label="Nominal pembayaran" required>
+                                            </label>
+
+                                            <label class="pay-field">
+                                                <span class="pay-field__label">Uang diterima</span>
+                                                <input type="text" class="pay-input" name="payments[{{ $index }}][tendered_amount]" data-tendered data-raw="{{ $rowTenderedRaw }}" inputmode="numeric" autocomplete="off"
+                                                       value="{{ $rowTenderedDisplay }}" placeholder="Uang diterima" aria-label="Uang tunai diterima" @disabled($rowMethod !== 'cash')>
+                                            </label>
+                                        </div>
+
+                                        <label class="pay-field pay-reference" data-reference-wrap @if ($rowMethod === 'cash') hidden @endif>
+                                            <span class="pay-field__label">Referensi</span>
+                                            <input type="text" class="pay-input" name="payments[{{ $index }}][reference]" data-reference maxlength="64" autocomplete="off"
+                                                   value="{{ $rowReference }}" placeholder="Nomor approval / ref QRIS" aria-label="Referensi pembayaran" @required($rowMethod !== 'cash')>
+                                        </label>
+
+                                        <div class="pay-change">
+                                            <span class="pay-change__label">Kembalian</span>
+                                            <strong class="pay-change__value" data-change>—</strong>
+                                            <p class="pay-change__error" data-change-error hidden></p>
+                                        </div>
+                                    </div>
+                                @endforeach
                             </div>
 
                             <button type="button" class="btn btn--ghost btn--sm" id="add-payment-row">
@@ -440,59 +693,66 @@
 
                             <div class="pay-total">
                                 <span>Dialokasikan</span>
-                                <strong id="payment-allocated">Rp 0</strong>
+                                <strong id="payment-allocated">Rp {{ number_format($initialAllocated, 0, ',', '.') }}</strong>
                             </div>
-                            <div class="pay-total">
+                            <div class="pay-total pay-total--grand">
                                 <span>Total tagihan</span>
                                 <strong>Rp {{ number_format($bill->total, 0, ',', '.') }}</strong>
                             </div>
 
-                            <div id="payment-difference" class="bill-note pay-difference bill-note--success">
-                                Pembayaran pas.
-                            </div>
+                            <div id="payment-difference" class="{{ $initialDifferenceClass }}" aria-live="polite" aria-label="{{ $initialDifferenceAria }}">{{ $initialDifferenceLabel }}</div>
 
                             <div class="bill-actions">
-                                <button type="submit" class="btn btn--success btn--block">
-                                    Catat Pembayaran
+                                <button type="submit" class="btn btn--success" id="payment-submit" @disabled($initialDifference !== 0)>
+                                    Simpan Pembayaran
                                 </button>
+                                <a href="{{ route('kasir.bills.index') }}" class="btn btn--ghost">Batal</a>
                             </div>
                         </form>
                     @elseif ($bill->isPaid())
                         <div class="bill-divider"></div>
 
-                        <h3 class="bill-subhead">Pembayaran Diterima</h3>
-                        <ul class="bill-payments">
-                            @forelse ($bill->payments as $payment)
-                                <li class="bill-payment">
-                                    <span>
-                                        <strong>{{ $methodLabels[$payment->method] ?? ucfirst((string) $payment->method) }}</strong>
-                                        <span class="bill-payment__sub">
-                                            {{ $payment->paid_at?->format('d M Y H:i') ?? '-' }}
-                                            @if ($payment->receivedBy)
-                                                &middot; {{ $payment->receivedBy->name }}
-                                            @endif
-                                        </span>
-                                    </span>
-                                    <span class="bill-payment__amount">
-                                        Rp {{ number_format($payment->amount, 0, ',', '.') }}
-                                        @if ($payment->tendered_amount !== null)
-                                            <span class="bill-payment__sub">
-                                                Diterima Rp {{ number_format($payment->tendered_amount, 0, ',', '.') }}
-                                            </span>
-                                        @endif
-                                        @if ($payment->change_amount !== null)
-                                            <span class="bill-payment__sub">
-                                                Kembali Rp {{ number_format($payment->change_amount, 0, ',', '.') }}
-                                            </span>
-                                        @endif
-                                    </span>
-                                </li>
-                            @empty
-                                <li class="bill-payment bill-payment--empty">
-                                    Belum ada baris pembayaran.
-                                </li>
-                            @endforelse
-                        </ul>
+                        <h3 class="bill-subhead">Pembayaran Tersimpan</h3>
+                        <div class="pay-history-wrap">
+                            <table class="pay-history">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Metode</th>
+                                        <th scope="col">Referensi</th>
+                                        <th scope="col" class="is-num">Nominal</th>
+                                        <th scope="col" class="is-num">Uang diterima</th>
+                                        <th scope="col" class="is-num">Kembalian</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @forelse ($bill->payments as $payment)
+                                        <tr>
+                                            <td>
+                                                <strong>{{ $methodLabels[$payment->method] ?? ucfirst((string) $payment->method) }}</strong>
+                                                <span class="pay-history__meta">
+                                                    {{ $payment->paid_at?->format('d M Y H:i') ?? '-' }}
+                                                    @if ($payment->receivedBy)
+                                                        &middot; {{ $payment->receivedBy->name }}
+                                                    @endif
+                                                </span>
+                                            </td>
+                                            <td class="pay-history__reference">{{ $payment->reference ?: '—' }}</td>
+                                            <td class="is-num">Rp {{ number_format($payment->amount, 0, ',', '.') }}</td>
+                                            <td class="is-num">
+                                                {{ $payment->tendered_amount !== null ? 'Rp '.number_format($payment->tendered_amount, 0, ',', '.') : '—' }}
+                                            </td>
+                                            <td class="is-num">
+                                                {{ $payment->change_amount !== null ? 'Rp '.number_format($payment->change_amount, 0, ',', '.') : '—' }}
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="5" class="bill-muted">Belum ada pembayaran tersimpan.</td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
 
                         <div class="bill-divider"></div>
 

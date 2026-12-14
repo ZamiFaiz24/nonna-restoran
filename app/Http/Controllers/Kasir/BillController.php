@@ -7,6 +7,7 @@ use App\Models\Bill;
 use App\Services\BillService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use RuntimeException;
 
@@ -111,10 +112,13 @@ class BillController extends Controller
             'payments.*.method' => ['required', 'in:cash,card,qris'],
             'payments.*.amount' => ['required', 'integer', 'min:1'],
             'payments.*.tendered_amount' => ['nullable', 'integer', 'min:0'],
+            'payments.*.reference' => ['nullable', 'string', 'max:64'],
         ]);
 
         try {
             $bills->pay($bill, $validated['payments'], $request->user());
+        } catch (ValidationException $exception) {
+            return back()->withErrors($exception->errors())->withInput();
         } catch (RuntimeException $exception) {
             return back()->with('error', $exception->getMessage());
         }

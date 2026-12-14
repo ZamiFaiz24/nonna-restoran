@@ -109,6 +109,7 @@ class TableBillingTest extends TestCase
                     [
                         'method' => 'qris',
                         'amount' => $qrisAmount,
+                        'reference' => 'QRIS-TEST-001',
                     ],
                 ],
             ])
@@ -118,6 +119,11 @@ class TableBillingTest extends TestCase
 
         $this->assertSame('paid', $bill->status);
         $this->assertSame(2, Payment::query()->where('bill_id', $bill->id)->count());
+
+        $this->actingAs($kasir)
+            ->get(route('kasir.bills.show', $bill))
+            ->assertOk()
+            ->assertSee('QRIS-TEST-001');
 
         $this->get(route('bill.show', ['token' => $bill->access_token]))
             ->assertOk()
@@ -133,6 +139,17 @@ class TableBillingTest extends TestCase
             'amount' => $cashAmount,
             'tendered_amount' => 20000,
             'change_amount' => 10000,
+            'reference' => null,
+            'status' => 'paid',
+        ]);
+
+        $this->assertDatabaseHas('payments', [
+            'bill_id' => $bill->id,
+            'method' => 'qris',
+            'amount' => $qrisAmount,
+            'tendered_amount' => null,
+            'change_amount' => null,
+            'reference' => 'QRIS-TEST-001',
             'status' => 'paid',
         ]);
 
@@ -160,6 +177,50 @@ class TableBillingTest extends TestCase
             ->get(route('admin.reports.index', ['period' => 'month']))
             ->assertOk()
             ->assertSee('Pembayaran Lunas');
+    }
+
+    public function test_card_and_qris_payments_require_a_reference(): void
+    {
+        $kasir = User::factory()->kasir()->create();
+        $table = RestaurantTable::factory()->create(['status' => 'occupied']);
+        $session = TableSession::query()->create([
+            'restaurant_table_id' => $table->id,
+            'status' => 'open',
+            'opened_at' => now(),
+        ]);
+        $order = $this->makeOrder($table, $session);
+        $bill = $this->makeBill($session, $order);
+
+        foreach (['card', 'qris'] as $method) {
+            $response = $this->actingAs($kasir)
+                ->from(route('kasir.bills.show', $bill))
+                ->post(route('kasir.bills.pay', $bill), [
+                    'payments' => [[
+                        'method' => $method,
+                        'amount' => $bill->total,
+                        'reference' => '   ',
+                    ]],
+                ]);
+
+            $response->assertRedirect(route('kasir.bills.show', $bill));
+            $response->assertSessionHasErrors('payments');
+            $this->assertSame('requested', $bill->refresh()->status);
+            $this->assertSame(0, Payment::query()->count());
+        }
+
+        $response = $this->actingAs($kasir)
+            ->from(route('kasir.bills.show', $bill))
+            ->post(route('kasir.bills.pay', $bill), [
+                'payments' => [[
+                    'method' => 'qris',
+                    'amount' => $bill->total,
+                    'reference' => str_repeat('A', 65),
+                ]],
+            ]);
+
+        $response->assertSessionHasErrors('payments.0.reference');
+        $this->assertSame('requested', $bill->refresh()->status);
+        $this->assertSame(0, Payment::query()->count());
     }
 
     public function test_bill_cannot_be_closed_before_payment_or_before_orders_are_ready(): void

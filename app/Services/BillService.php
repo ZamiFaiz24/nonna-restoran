@@ -83,7 +83,7 @@ class BillService
     /**
      * Catat pembayaran level meja. Satu baris payment per metode.
      *
-     * @param  array<int, array{method: string, amount: int|string, tendered_amount?: int|string|null}>  $payments
+     * @param  array<int, array{method: string, amount: int|string, tendered_amount?: int|string|null, reference?: string|null}>  $payments
      */
     public function pay(Bill $bill, array $payments, User $cashier): Bill
     {
@@ -101,6 +101,10 @@ class BillService
                 $amount = (int) ($payment['amount'] ?? 0);
                 $tendered = $payment['tendered_amount'] ?? null;
                 $tendered = $tendered === null || $tendered === '' ? null : (int) $tendered;
+                $reference = is_scalar($payment['reference'] ?? null)
+                    ? trim((string) $payment['reference'])
+                    : null;
+                $reference = $reference === '' ? null : $reference;
 
                 if (! in_array($method, ['cash', 'card', 'qris'], true)) {
                     throw ValidationException::withMessages([
@@ -115,6 +119,7 @@ class BillService
                 }
 
                 if ($method === 'cash') {
+                    $reference = null;
                     $tendered ??= $amount;
 
                     if ($tendered < $amount) {
@@ -125,6 +130,12 @@ class BillService
 
                     $change = $tendered - $amount;
                 } else {
+                    if ($reference === null) {
+                        throw ValidationException::withMessages([
+                            'payments' => 'Referensi pembayaran wajib diisi untuk metode kartu atau QRIS.',
+                        ]);
+                    }
+
                     $tendered = null;
                     $change = null;
                 }
@@ -134,6 +145,7 @@ class BillService
                     'amount' => $amount,
                     'tendered_amount' => $tendered,
                     'change_amount' => $change,
+                    'reference' => $reference,
                 ];
             });
 
@@ -151,6 +163,7 @@ class BillService
                     'amount' => $payment['amount'],
                     'tendered_amount' => $payment['tendered_amount'],
                     'change_amount' => $payment['change_amount'],
+                    'reference' => $payment['reference'],
                     'status' => 'paid',
                     'received_by' => $cashier->id,
                     'paid_at' => now(),
