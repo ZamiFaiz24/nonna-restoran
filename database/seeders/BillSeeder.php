@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Bill;
-use App\Models\Payment;
 use App\Models\TableSession;
 use App\Models\User;
 use App\Services\BillService;
@@ -56,7 +55,7 @@ class BillSeeder extends Seeder
 
             try {
                 $bill = $bills->request($session);
-            } catch (RuntimeException | ValidationException $exception) {
+            } catch (RuntimeException|ValidationException $exception) {
                 $this->command?->warn(
                     "BillSeeder: meja {$session->restaurant_table_id} dilewati ({$exception->getMessage()})."
                 );

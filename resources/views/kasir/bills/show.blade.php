@@ -43,6 +43,22 @@
 
 @push('head')
     <style>
+        :root {
+            --text: #44403C;
+            --danger: #B91C1C;
+            --danger-soft: #FEE2E2;
+            --warning-soft: #FEF3C7;
+            --info-soft: #DBEAFE;
+            --basil-soft: #DCFCE7;
+            --badge--success: #DCFCE7;
+            --badge--danger: #FEE2E2;
+            --badge--warn-text: #92400E;
+            --badge--info-text: #1E40AF;
+            --badge--success-text: #166534;
+            --badge--danger-text: #991B1B;
+            --line: #EADFD6;
+        }
+
         .bill-detail{display:flex;flex-direction:column;gap:1.2rem}
         .bill-detail__head{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem}
         .bill-breadcrumb{margin:0 0 .35rem;color:var(--muted);font-size:.74rem;font-weight:700;letter-spacing:.03em}
@@ -60,24 +76,24 @@
         .bill-panel__body{padding:1rem 1.1rem}
         .bill-status{display:inline-flex;align-items:center;gap:.34rem;padding:.28rem .66rem;border:1px solid transparent;border-radius:999px;font-size:.72rem;font-weight:800;white-space:nowrap}
         .bill-status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.9}
-        .bill-status--warn{border-color:#FDE68A;background:#FEF3C7;color:#92400E}
-        .bill-status--success{border-color:#BBF7D0;background:#DCFCE7;color:#15803D}
-        .bill-status--danger{border-color:#FECACA;background:#FEE2E2;color:#991B1B}
-        .bill-status--muted{border-color:var(--line);background:#F5F5F4;color:#57534E}
+        .bill-status--warn{border-color:var(--warning-soft);background:#FEF3C7;color:var(--badge--warn-text)}
+        .bill-status--success{border-color:var(--basil-soft);background:#DCFCE7;color:#15803D}
+        .bill-status--danger{border-color:var(--danger-soft);background:#FEE2E2;color:var(--badge--danger-text)}
+        .bill-status--muted{border-color:var(--line);background:var(--canvas);color:var(--text)}
         .bill-orders{display:flex;flex-direction:column;gap:.8rem}
-        .bill-order{border:1px solid var(--line);border-radius:12px;padding:.8rem .9rem;background:#FDFBF8}
+        .bill-order{border:1px solid var(--line);border-radius:12px;padding:.8rem .9rem;background:var(--canvas)}
         .bill-order__head{display:flex;justify-content:space-between;gap:1rem;margin-bottom:.55rem}
         .bill-order__head strong{font-size:.9rem}
         .bill-order__amount{white-space:nowrap}
         .bill-order__meta{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;margin-top:.28rem;color:var(--muted);font-size:.74rem}
         .bill-order__status{display:inline-flex;align-items:center;padding:.16rem .45rem;border:1px solid transparent;border-radius:999px;font-size:.66rem;font-weight:800}
-        .bill-order__status--warn{border-color:#FDE68A;background:#FEF3C7;color:#92400E}
-        .bill-order__status--info{border-color:#BFDBFE;background:#DBEAFE;color:#1E40AF}
-        .bill-order__status--success{border-color:#BBF7D0;background:#DCFCE7;color:#15803D}
-        .bill-order__status--muted{border-color:var(--line);background:#F5F5F4;color:#57534E}
-        .bill-order__status--danger{border-color:#FECACA;background:#FEE2E2;color:#991B1B}
+        .bill-order__status--warn{border-color:var(--warning-soft);background:#FEF3C7;color:var(--badge--warn-text)}
+        .bill-order__status--info{border-color:var(--info-soft);background:#DBEAFE;color:var(--badge--info-text)}
+        .bill-order__status--success{border-color:var(--basil-soft);background:#DCFCE7;color:#15803D}
+        .bill-order__status--muted{border-color:var(--line);background:var(--canvas);color:var(--text)}
+        .bill-order__status--danger{border-color:var(--danger-soft);background:#FEE2E2;color:var(--badge--danger-text)}
         .bill-items{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:.3rem}
-        .bill-items li{display:flex;justify-content:space-between;gap:1rem;padding-top:.3rem;border-top:1px dashed #EDE8E1;font-size:.84rem;color:var(--ink)}
+        .bill-items li{display:flex;justify-content:space-between;gap:1rem;padding-top:.3rem;border-top:1px dashed var(--line);font-size:.84rem;color:var(--ink)}
         .bill-items li:first-child{border-top:0;padding-top:0}
         .bill-item__qty{color:var(--muted);font-weight:700}
         .bill-item__note{display:block;margin-top:.08rem;color:var(--muted);font-size:.72rem}
@@ -135,10 +151,10 @@
         .bill-actions .btn--success{flex:1 1 180px}
         .bill-note{display:flex;align-items:flex-start;gap:.5rem;padding:.7rem .85rem;border:1px solid transparent;border-radius:9px;font-size:.82rem;line-height:1.5;margin-bottom:.85rem}
         .bill-note__icon{flex:0 0 auto;margin-top:1px}
-        .bill-note--warn{border-color:#FDE68A;background:#FFFBEB;color:#92400E}
-        .bill-note--success{border-color:#BBF7D0;background:#F0FDF4;color:#166534}
-        .bill-note--danger{border-color:#FECACA;background:#FEF2F2;color:#991B1B}
-        .bill-note--info{border-color:#BFDBFE;background:#EFF6FF;color:#1E40AF}
+        .bill-note--warn{border-color:var(--warning-soft);background:var(--warning-soft);color:var(--badge--warn-text)}
+        .bill-note--success{border-color:var(--basil-soft);background:var(--basil-soft);color:var(--badge--success-text)}
+        .bill-note--danger{border-color:var(--danger-soft);background:var(--danger-soft);color:var(--badge--danger-text)}
+        .bill-note--info{border-color:var(--info-soft);background:var(--info-soft);color:var(--badge--info-text)}
         .bill-note strong{font-weight:800}
         .bill-error-list{margin:.35rem 0 0;padding-left:1.1rem}
         .bill-detail .btn{display:inline-flex;align-items:center;justify-content:center;gap:.3rem;padding:.42rem .8rem;border:1px solid transparent;border-radius:999px;font:inherit;font-size:.76rem;font-weight:800;line-height:1.2;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .15s ease}
@@ -147,10 +163,10 @@
         .bill-detail .btn--brand{background:var(--brand);color:#FFFFFF;box-shadow:0 6px 14px rgba(194,65,12,.22)}
         .bill-detail .btn--brand:hover{background:var(--brand-strong)}
         .bill-detail .btn--success{background:var(--basil);color:#FFFFFF;box-shadow:0 6px 14px rgba(21,128,61,.2)}
-        .bill-detail .btn--success:hover{background:#166534}
+        .bill-detail .btn--success:hover{background:var(--badge--success-text)}
         .bill-detail .btn--ghost{border-color:var(--line-strong);background:#FFFFFF;color:var(--ink)}
         .bill-detail .btn--ghost:hover{background:var(--surface-muted)}
-        .bill-detail .btn--danger{border-color:#FCA5A5;background:#FEF2F2;color:#991B1B}
+        .bill-detail .btn--danger{border-color:var(--danger-soft);background:var(--danger-soft);color:var(--badge--danger-text)}
         .bill-detail .btn--danger:hover{background:#FEE2E2}
         .bill-detail .btn--sm{padding:.34rem .64rem;font-size:.72rem}
         .bill-detail .btn--block{width:100%}
