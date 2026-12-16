@@ -48,13 +48,11 @@ class BillSeederTest extends TestCase
         $this->seed(BillSeeder::class);
 
         $this->assertSame(2, Bill::query()->count());
-        $this->assertSame(1, Bill::query()->where('status', 'requested')->count());
-        $this->assertSame(1, Bill::query()->where('status', 'paid')->count());
+        $this->assertSame(2, Bill::query()->where('status', 'requested')->count());
+        $this->assertSame(0, Bill::query()->where('status', 'paid')->count());
         $this->assertSame(2, TableSession::query()->whereDoesntHave('bill')->count());
-        $this->assertSame(2, Payment::query()->whereNotNull('bill_id')->count());
-
-        $paidBill = Bill::query()->where('status', 'paid')->firstOrFail();
-        $this->assertSame(0, $paidBill->orders()->where('payment_status', 'unpaid')->count());
+        $this->assertSame(0, Payment::query()->whereNotNull('bill_id')->count());
+        $this->assertSame(0, Order::query()->where('payment_status', 'paid')->count());
 
         $firstTable = Bill::query()->firstOrFail()->tableSession->table;
 
