@@ -13,7 +13,7 @@
 
     @stack('head')
 
-    @vite('resources/sass/app.scss')
+    @vite(['resources/sass/app.scss', 'resources/js/public.js', 'resources/css/app-tokens.css'])
 
     <style>
         .flash-stack {
