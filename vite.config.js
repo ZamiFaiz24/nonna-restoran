@@ -7,6 +7,7 @@ export default defineConfig({
             input: [
                 'resources/sass/app.scss',
                 'resources/css/app.css',
+                'resources/css/app-tokens.css',
                 'resources/js/app.js',
                 'resources/js/public.js',
             ],

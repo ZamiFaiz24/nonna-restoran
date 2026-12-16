@@ -1,0 +1,187 @@
+:root {
+    --canvas: #FAF7F2;
+    --surface: #FFFFFF;
+    --ink: #1C1917;
+    --text: #44403C;
+    --muted: #78716C;
+    --line: #EADFD6;
+    --brand: #C2410C;
+    --brand-hover: #9A3412;
+    --gold: #CA8A04;
+    --gold-soft: #FEF3C7;
+    --basil: #15803D;
+    --basil-soft: #DCFCE7;
+    --danger: #B91C1C;
+    --danger-soft: #FEE2E2;
+    --warning: #B45309;
+    --warning-soft: #FEF3C7;
+    --info: #1D4ED8;
+    --info-soft: #DBEAFE;
+    --badge--warn: #FEF3C7;
+    --badge--warn-text: #92400E;
+    --badge--info: #DBEAFE;
+    --badge--info-text: #1E40AF;
+    --badge--success: #DCFCE7;
+    --badge--success-text: #166534;
+    --badge--danger: #FEE2E2;
+    --badge--danger-text: #991B1B;
+}
+
+/* Badges */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+    background-color: var(--canvas);
+    color: var(--text);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.badge--warn {
+    background-color: var(--badge--warn);
+    color: var(--badge--warn-text);
+}
+
+.badge--info {
+    background-color: var(--badge--info);
+    color: var(--badge--info-text);
+}
+
+.badge--success {
+    background-color: var(--badge--success);
+    color: var(--badge--success-text);
+}
+
+.badge--danger {
+    background-color: var(--badge--danger);
+    color: var(--badge--danger-text);
+}
+
+/* Alerts */
+.alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background-color: var(--surface);
+    color: var(--text);
+    line-height: 1.5;
+}
+
+.alert-danger {
+    border-color: var(--danger);
+    background-color: var(--danger-soft);
+    color: var(--danger);
+}
+
+.alert-success {
+    border-color: var(--basil);
+    background-color: var(--basil-soft);
+    color: var(--basil);
+}
+
+/* Buttons */
+.btn-brand,
+.btn-basil,
+.btn-danger,
+.btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.65rem;
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease,
+        box-shadow 0.15s ease,
+        filter 0.15s ease;
+}
+
+.btn-brand {
+    background-color: var(--brand);
+    border-color: var(--brand);
+    color: var(--surface);
+}
+
+.btn-brand:hover,
+.btn-brand:active {
+    background-color: var(--brand-hover);
+    border-color: var(--brand-hover);
+}
+
+.btn-basil {
+    background-color: var(--basil);
+    border-color: var(--basil);
+    color: var(--surface);
+}
+
+.btn-basil:hover,
+.btn-basil:active {
+    filter: brightness(0.9);
+}
+
+.btn-danger {
+    background-color: var(--danger);
+    border-color: var(--danger);
+    color: var(--surface);
+}
+
+.btn-danger:hover,
+.btn-danger:active {
+    filter: brightness(0.9);
+}
+
+.btn-ghost {
+    background-color: var(--surface);
+    border-color: var(--line);
+    color: var(--ink);
+}
+
+.btn-ghost:hover,
+.btn-ghost:active {
+    background-color: var(--canvas);
+    border-color: var(--brand);
+    color: var(--brand);
+}
+
+.btn-brand:focus-visible,
+.btn-basil:focus-visible,
+.btn-danger:focus-visible,
+.btn-ghost:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+}
+
+/* Focus ring */
+.focus-ring {
+    outline: none;
+}
+
+.focus-ring:focus-visible {
+    box-shadow:
+        0 0 0 2px var(--surface),
+        0 0 0 4px var(--brand);
+}
+
+.focus-ring--basil:focus-visible {
+    box-shadow:
+        0 0 0 2px var(--surface),
+        0 0 0 4px var(--basil);
+}
