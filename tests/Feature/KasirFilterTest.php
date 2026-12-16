@@ -106,7 +106,7 @@ class KasirFilterTest extends TestCase
             'table_id' => $table->id,
             'table_session_id' => $session->id,
             'number' => 'ORD-'.$number.'-001',
-            'status' => 'pending',
+            'status' => 'ready',
             'payment_status' => 'unpaid',
             'subtotal' => 50000,
             'tax' => 5000,

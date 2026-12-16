@@ -96,6 +96,14 @@ class BillService
                 throw new RuntimeException('Tagihan ini tidak dapat dibayar.');
             }
 
+            $hasUnreadyOrders = $bill->orders()
+                ->whereNotIn('orders.status', ['ready', 'completed', 'cancelled'])
+                ->exists();
+
+            if ($hasUnreadyOrders) {
+                throw new RuntimeException('Masih ada pesanan yang belum siap. Tunggu dapur menyelesaikan semua pesanan di tagihan ini.');
+            }
+
             $normalized = collect($payments)->map(function (array $payment): array {
                 $method = (string) ($payment['method'] ?? '');
                 $amount = (int) ($payment['amount'] ?? 0);

@@ -95,6 +95,9 @@ class TableBillingTest extends TestCase
         $cancelResponse->assertRedirect()->assertSessionHas('error');
         $this->assertSame('pending', $secondOrder->refresh()->status);
 
+        $firstOrder->update(['status' => 'ready']);
+        $secondOrder->update(['status' => 'ready']);
+
         $cashAmount = 10000;
         $qrisAmount = $bill->total - $cashAmount;
 
@@ -223,7 +226,7 @@ class TableBillingTest extends TestCase
         $this->assertSame(0, Payment::query()->count());
     }
 
-    public function test_bill_cannot_be_closed_before_payment_or_before_orders_are_ready(): void
+    public function test_bill_cannot_be_paid_or_closed_before_orders_are_ready(): void
     {
         $kasir = User::factory()->kasir()->create();
         $table = RestaurantTable::factory()->create(['status' => 'occupied']);
@@ -246,6 +249,31 @@ class TableBillingTest extends TestCase
         $this->assertFalse($session->refresh()->isClosed());
 
         $this->actingAs($kasir)
+            ->get(route('kasir.bills.show', $bill))
+            ->assertOk()
+            ->assertSee('Pembayaran baru bisa dicatat setelah semua pesanan di tagihan ini siap.');
+
+        $response = $this->actingAs($kasir)
+            ->from(route('kasir.bills.show', $bill))
+            ->post(route('kasir.bills.pay', $bill), [
+                'payments' => [[
+                    'method' => 'cash',
+                    'amount' => $bill->total,
+                    'tendered_amount' => $bill->total,
+                ]],
+            ]);
+
+        $response->assertRedirect(route('kasir.bills.show', $bill));
+        $response->assertSessionHas(
+            'error',
+            'Masih ada pesanan yang belum siap. Tunggu dapur menyelesaikan semua pesanan di tagihan ini.'
+        );
+        $this->assertSame('requested', $bill->refresh()->status);
+        $this->assertSame(0, Payment::query()->count());
+
+        $order->update(['status' => 'ready']);
+
+        $this->actingAs($kasir)
             ->post(route('kasir.bills.pay', $bill), [
                 'payments' => [[
                     'method' => 'cash',
@@ -256,20 +284,6 @@ class TableBillingTest extends TestCase
             ->assertRedirect();
 
         $this->assertSame('paid', $bill->refresh()->status);
-
-        $this->actingAs($kasir)
-            ->get(route('kasir.bills.show', $bill))
-            ->assertOk()
-            ->assertSee('Masih ada pesanan yang diproses dapur');
-
-        $response = $this->actingAs($kasir)
-            ->post(route('kasir.bills.close', $bill))
-            ->assertRedirect();
-
-        $response->assertSessionHas('error');
-        $this->assertFalse($session->refresh()->isClosed());
-
-        $order->update(['status' => 'ready']);
 
         $this->actingAs($kasir)
             ->get(route('kasir.bills.show', $bill))
@@ -294,6 +308,33 @@ class TableBillingTest extends TestCase
             ->get(route('kasir.bills.show', $bill))
             ->assertOk()
             ->assertSee('Meja sudah ditutup');
+    }
+
+    public function test_cancelled_orders_do_not_block_bill_payment(): void
+    {
+        $kasir = User::factory()->kasir()->create();
+        $table = RestaurantTable::factory()->create(['status' => 'occupied']);
+        $session = TableSession::query()->create([
+            'restaurant_table_id' => $table->id,
+            'status' => 'open',
+            'opened_at' => now(),
+        ]);
+        $readyOrder = $this->makeOrder($table, $session, ['status' => 'ready']);
+        $cancelledOrder = $this->makeOrder($table, $session, ['status' => 'cancelled']);
+        $bill = $this->makeBillForOrders($session, [$readyOrder, $cancelledOrder]);
+
+        $this->actingAs($kasir)
+            ->post(route('kasir.bills.pay', $bill), [
+                'payments' => [[
+                    'method' => 'cash',
+                    'amount' => $bill->total,
+                    'tendered_amount' => $bill->total,
+                ]],
+            ])
+            ->assertRedirect();
+
+        $this->assertSame('paid', $bill->refresh()->status);
+        $this->assertSame(1, Payment::query()->where('bill_id', $bill->id)->count());
     }
 
     public function test_session_order_cannot_be_paid_per_order(): void
@@ -335,20 +376,35 @@ class TableBillingTest extends TestCase
 
     private function makeBill(TableSession $session, Order $order): Bill
     {
+        return $this->makeBillForOrders($session, [$order]);
+    }
+
+    /**
+     * @param  array<int, Order>  $orders
+     */
+    private function makeBillForOrders(TableSession $session, array $orders): Bill
+    {
+        $subtotal = (int) collect($orders)->sum('subtotal');
+        $tax = (int) collect($orders)->sum('tax');
+        $service = (int) collect($orders)->sum('service');
+        $total = (int) collect($orders)->sum('total');
+
         $bill = Bill::query()->create([
             'table_session_id' => $session->id,
             'access_token' => (string) Str::uuid(),
             'status' => 'requested',
-            'subtotal' => $order->subtotal,
+            'subtotal' => $subtotal,
             'tax_rate' => 0.10,
             'service_rate' => 0.05,
-            'tax' => $order->tax,
-            'service' => $order->service,
-            'total' => $order->total,
+            'tax' => $tax,
+            'service' => $service,
+            'total' => $total,
             'requested_at' => now(),
         ]);
 
-        $bill->orders()->attach($order->id, ['subtotal' => $order->subtotal]);
+        foreach ($orders as $order) {
+            $bill->orders()->attach($order->id, ['subtotal' => $order->subtotal]);
+        }
 
         return $bill;
     }
