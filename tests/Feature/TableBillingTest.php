@@ -49,6 +49,9 @@ class TableBillingTest extends TestCase
         $this->assertSame($firstOrder->table_session_id, $secondOrder->table_session_id);
         $this->assertSame(2, Order::query()->where('table_session_id', $firstOrder->table_session_id)->count());
 
+        $firstOrder->update(['status' => 'ready']);
+        $secondOrder->update(['status' => 'ready']);
+
         $response = $this->post(route('order.bill', ['number' => $secondOrder->number]));
 
         $bill = Bill::query()->firstOrFail();
@@ -93,10 +96,7 @@ class TableBillingTest extends TestCase
             ->post(route('kasir.order.cancel', $secondOrder));
 
         $cancelResponse->assertRedirect()->assertSessionHas('error');
-        $this->assertSame('pending', $secondOrder->refresh()->status);
-
-        $firstOrder->update(['status' => 'ready']);
-        $secondOrder->update(['status' => 'ready']);
+        $this->assertSame('ready', $secondOrder->refresh()->status);
 
         $cashAmount = 10000;
         $qrisAmount = $bill->total - $cashAmount;
@@ -180,6 +180,57 @@ class TableBillingTest extends TestCase
             ->get(route('admin.reports.index', ['period' => 'month']))
             ->assertOk()
             ->assertSee('Pembayaran Lunas');
+    }
+
+    public function test_bill_request_is_rejected_while_session_has_unready_orders(): void
+    {
+        $table = RestaurantTable::factory()->create(['status' => 'occupied']);
+        $session = TableSession::query()->create([
+            'restaurant_table_id' => $table->id,
+            'status' => 'open',
+            'opened_at' => now(),
+        ]);
+        $order = $this->makeOrder($table, $session);
+
+        foreach (['pending', 'confirmed', 'preparing'] as $status) {
+            $order->update(['status' => $status]);
+            $this->withSession(['table_id' => $table->id]);
+
+            $response = $this->from(route('order.show', ['number' => $order->number]))
+                ->post(route('order.bill', ['number' => $order->number]));
+
+            $response->assertRedirect(route('order.show', ['number' => $order->number]));
+            $response->assertSessionHas(
+                'error',
+                'Masih ada pesanan yang belum siap. Tunggu dapur menyelesaikan semua pesanan sebelum meminta tagihan.'
+            );
+            $this->assertSame(0, Bill::query()->count());
+            $this->assertTrue($session->refresh()->isOpen());
+        }
+    }
+
+    public function test_bill_request_succeeds_with_ready_and_cancelled_orders(): void
+    {
+        $table = RestaurantTable::factory()->create(['status' => 'occupied']);
+        $session = TableSession::query()->create([
+            'restaurant_table_id' => $table->id,
+            'status' => 'open',
+            'opened_at' => now(),
+        ]);
+        $readyOrder = $this->makeOrder($table, $session, ['status' => 'ready']);
+        $cancelledOrder = $this->makeOrder($table, $session, ['status' => 'cancelled']);
+
+        $this->withSession(['table_id' => $table->id]);
+
+        $response = $this->post(route('order.bill', ['number' => $readyOrder->number]));
+
+        $bill = Bill::query()->firstOrFail();
+
+        $response->assertRedirect(route('bill.show', ['token' => $bill->access_token]));
+        $this->assertSame('requested', $bill->status);
+        $this->assertSame(1, $bill->orders()->count());
+        $this->assertTrue($bill->orders()->where('orders.id', $readyOrder->id)->exists());
+        $this->assertFalse($bill->orders()->where('orders.id', $cancelledOrder->id)->exists());
     }
 
     public function test_card_and_qris_payments_require_a_reference(): void

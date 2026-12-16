@@ -31,6 +31,15 @@ class BillService
                 throw new RuntimeException('Sesi meja sudah ditutup.');
             }
 
+            $hasUnreadyOrders = Order::query()
+                ->where('table_session_id', $session->id)
+                ->whereNotIn('status', ['ready', 'completed', 'cancelled'])
+                ->exists();
+
+            if ($hasUnreadyOrders) {
+                throw new RuntimeException('Masih ada pesanan yang belum siap. Tunggu dapur menyelesaikan semua pesanan sebelum meminta tagihan.');
+            }
+
             $existing = Bill::query()
                 ->where('table_session_id', $session->id)
                 ->first();

@@ -39,6 +39,10 @@
     $statusSequence = array_keys($timelineSteps);
     $currentStepIndex = array_search($order->status, $statusSequence, true);
     $currentStepIndex = $currentStepIndex === false ? -1 : $currentStepIndex;
+
+    $hasUnreadySessionOrders = $tableSession?->orders()
+        ->whereNotIn('status', ['ready', 'completed', 'cancelled'])
+        ->exists() ?? false;
 @endphp
 
 @push('head')
@@ -352,12 +356,18 @@
                                 </div>
                             </dl>
 
+                            @if (session('error'))
+                                <div class="alert alert-danger" role="alert">
+                                    {{ session('error') }}
+                                </div>
+                            @endif
+
                             <div class="order-actions">
                                 @if ($bill)
                                     <a class="btn btn-brand" href="{{ route('bill.show', ['token' => $bill->access_token]) }}">
                                         Lihat Tagihan
                                     </a>
-                                @elseif ($tableSession && $tableSession->isOpen() && $order->status !== 'cancelled')
+                                @elseif ($tableSession && $tableSession->isOpen() && $order->status !== 'cancelled' && ! $hasUnreadySessionOrders)
                                     <form method="POST" action="{{ route('order.bill', ['number' => $order->number]) }}"
                                           onsubmit="return confirm('Minta tagihan meja? Setelah ini pesanan baru tidak dapat ditambahkan.');">
                                         @csrf

@@ -35,7 +35,7 @@ class BillSeederTest extends TestCase
                 'table_id' => $table->id,
                 'table_session_id' => $session->id,
                 'number' => sprintf('ORD-SEED-%03d', $index + 1),
-                'status' => 'pending',
+                'status' => 'ready',
                 'payment_status' => 'unpaid',
                 'subtotal' => 100000,
                 'tax' => 10000,
