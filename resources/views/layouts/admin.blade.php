@@ -639,6 +639,7 @@
             }
         }
     </style>
+    @vite('resources/css/app-tokens.css')
     @stack('head')
     @stack('styles')
 </head>
