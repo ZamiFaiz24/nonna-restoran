@@ -12,6 +12,7 @@ export default defineConfig({
                 'resources/css/kasir-bills-show.css',
                 'resources/css/kasir-bills-index.css',
                 'resources/css/kasir-payments-index.css',
+                'resources/css/kasir-index.css',
                 'resources/js/app.js',
                 'resources/js/public.js',
             ],
