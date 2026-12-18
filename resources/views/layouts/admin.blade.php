@@ -44,17 +44,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --canvas: #FAF7F2;
-            --surface: #FFFFFF;
             --surface-muted: #FBF8F4;
-            --brand: #C2410C;
             --brand-soft: #FDF0E8;
             --brand-strong: #9A3412;
-            --ink: #1C1917;
-            --basil: #15803D;
-            --gold: #CA8A04;
-            --muted: #78716C;
-            --line: #E7E5E4;
             --line-strong: #DFD7CC;
         }
 
