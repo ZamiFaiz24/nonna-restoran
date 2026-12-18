@@ -14,6 +14,8 @@ export default defineConfig({
                 'resources/css/kasir-payments-index.css',
                 'resources/css/kasir-index.css',
                 'resources/css/kasir-booking-index.css',
+                'resources/css/kitchen-index.css',
+                'resources/css/kitchen-history-index.css',
                 'resources/js/app.js',
                 'resources/js/public.js',
             ],
