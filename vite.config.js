@@ -9,6 +9,7 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/css/app-tokens.css',
                 'resources/css/admin-monitoring.css',
+                'resources/css/kasir-bills-show.css',
                 'resources/js/app.js',
                 'resources/js/public.js',
             ],
