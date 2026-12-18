@@ -632,6 +632,7 @@
         }
     </style>
     @vite('resources/css/app-tokens.css')
+    @vite('resources/css/admin-monitoring.css')
     @stack('head')
     @stack('styles')
 </head>
