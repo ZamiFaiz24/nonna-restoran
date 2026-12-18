@@ -11,6 +11,7 @@ export default defineConfig({
                 'resources/css/admin-monitoring.css',
                 'resources/css/kasir-bills-show.css',
                 'resources/css/kasir-bills-index.css',
+                'resources/css/kasir-payments-index.css',
                 'resources/js/app.js',
                 'resources/js/public.js',
             ],
