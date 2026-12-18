@@ -3,9 +3,11 @@
         <div class="row g-4 g-lg-5">
             <div class="col-lg-4">
                 <a class="d-inline-flex align-items-center gap-2 text-decoration-none mb-3" href="{{ route('home') }}">
-                    <span class="brand-mark">R</span>
+                    <img class="brand-mark" src="{{ asset('img/logo/nonna-trattoria-mark-sm.png') }}" alt=""
+                        width="44" height="44" decoding="async"
+                        style="display:block;width:44px;height:44px;object-fit:contain;border-radius:0;background:transparent;flex:0 0 auto;">
                     <span class="brand-text">
-                        <span class="footer-brand">{{ config('app.name', 'Restoran') }}</span>
+                        <span class="footer-brand">Nonna</span>
                         <span class="brand-sub text-white-50">Trattoria</span>
                     </span>
                 </a>
@@ -61,7 +63,7 @@
         <hr>
 
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small text-white-50">
-            <span>&copy; {{ date('Y') }} {{ config('app.name', 'Restoran') }}. Semua hak dilindungi.</span>
+            <span>&copy; {{ date('Y') }} {{ config('app.name', 'Nonna Trattoria') }}. Semua hak dilindungi.</span>
             <span class="d-inline-flex flex-wrap align-items-center gap-3">
                 <a href="{{ route('login') }}"><i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Portal staf</a>
                 <span>Dibangun dengan Laravel &amp; Bootstrap</span>

@@ -384,17 +384,12 @@ a {
 }
 
 .brand-mark {
-    display: grid;
-    place-items: center;
-    width: 38px;
-    height: 38px;
-    background: var(--brand);
-    color: #fff;
-    border-radius: 12px;
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    font-weight: 700;
-    line-height: 1;
+    display: block;
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: contain;
 }
 
 .brand-text {
@@ -405,9 +400,9 @@ a {
 
 .brand-name {
     font-family: var(--font-display);
-    font-size: 1.3rem;
+    font-size: 1.45rem;
     font-weight: 600;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
     color: var(--ink);
 }
 
@@ -1821,6 +1816,13 @@ a {
     gap: 0.65rem;
     align-self: flex-start;
     text-decoration: none;
+}
+
+.auth-brand__logo {
+    display: block;
+    width: 240px;
+    max-width: 100%;
+    height: auto;
 }
 
 .auth-aside-body {

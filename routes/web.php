@@ -1,16 +1,26 @@
 <?php
 
+use App\Http\Controllers\Admin\BookingMonitoringController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MenuController;
+use App\Http\Controllers\Admin\OrderMonitoringController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TableController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Kasir\BillController as KasirBillController;
+use App\Http\Controllers\Kasir\BookingController as KasirBookingController;
+use App\Http\Controllers\Kasir\OrderController;
+use App\Http\Controllers\Kasir\PaymentController;
+use App\Http\Controllers\Kitchen\HistoryController as KitchenHistoryController;
+use App\Http\Controllers\Kitchen\OrderController as KitchenOrderController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Public\BillController as PublicBillController;
+use App\Http\Controllers\Public\BookingController;
+use App\Http\Controllers\Public\BookingStatusController;
 use App\Http\Controllers\Public\CartController;
 use App\Http\Controllers\Public\CheckoutController;
-use App\Http\Controllers\Kasir\OrderController;
-use App\Http\Controllers\Kitchen\OrderController as KitchenOrderController;
 use App\Http\Controllers\Public\OrderStatusController;
 use App\Http\Middleware\EnsureAdminRole;
 use App\Http\Middleware\EnsureKasirRole;
@@ -19,6 +29,7 @@ use App\Http\Middleware\EnsureTableSession;
 use App\Models\Category;
 use App\Models\Menu;
 use App\Models\RestaurantTable;
+use App\Models\TableSession;
 use App\Support\DemoOrder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -115,7 +126,18 @@ Route::get('/t/{token}', function (string $token) {
         ->where('qr_token', $token)
         ->firstOrFail();
 
+    $tableSession = TableSession::query()
+        ->where('restaurant_table_id', $table->id)
+        ->whereNull('closed_at')
+        ->with('bill')
+        ->first();
+
     session(['table_id' => $table->id]);
+
+    if ($tableSession?->bill !== null) {
+        return redirect()
+            ->route('bill.show', ['token' => $tableSession->bill->access_token]);
+    }
 
     return redirect()
         ->route('menu')
@@ -150,8 +172,18 @@ Route::get('/order/{number}', [OrderStatusController::class, 'show'])->name('ord
 
 Route::get('/order/{number}/status', [OrderStatusController::class, 'status'])->name('order.status');
 
+Route::post('/order/{number}/bill', [PublicBillController::class, 'request'])
+    ->middleware('throttle:10,1')
+    ->name('order.bill');
+
+Route::get('/bill/{token}', [PublicBillController::class, 'show'])->name('bill.show');
+
+Route::get('/bill/{token}/status', [PublicBillController::class, 'status'])->name('bill.status');
+
 Route::get('/status', fn () => view('pages.status', ['order' => DemoOrder::get()]))->name('status');
-Route::view('/booking', 'pages.booking')->name('booking');
+Route::get('/booking', [BookingController::class, 'create'])->name('booking');
+Route::post('/booking', [BookingController::class, 'store'])->name('booking.store');
+Route::get('/booking/{code}', [BookingStatusController::class, 'show'])->name('booking.show');
 Route::view('/contact', 'pages.contact')->name('contact');
 
 Route::get('/team', fn () => view('pages.team', [
@@ -173,10 +205,16 @@ Route::prefix('admin')
     ->name('admin.')
     ->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('laporan', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('orders', [OrderMonitoringController::class, 'index'])->name('orders.index');
+        Route::get('orders/{order}', [OrderMonitoringController::class, 'show'])->name('orders.show');
+        Route::get('bookings', [BookingMonitoringController::class, 'index'])->name('bookings.index');
+        Route::get('bookings/{booking}', [BookingMonitoringController::class, 'show'])->name('bookings.show');
 
         Route::resource('categories', CategoryController::class)->except(['show']);
         Route::resource('menus', MenuController::class)->except(['show']);
         Route::resource('tables', TableController::class)->except(['show']);
+        Route::get('tables/{table}/qr', [TableController::class, 'qrDownload'])->name('tables.qr');
         Route::resource('users', UserController::class)->except(['show']);
         Route::resource('settings', SettingController::class)->except(['show', 'create']);
     });
@@ -186,10 +224,24 @@ Route::prefix('kasir')
     ->name('kasir.')
     ->group(function () {
         Route::get('/', [OrderController::class, 'index'])->name('index');
+        Route::get('tagihan', [KasirBillController::class, 'index'])->name('bills.index');
+        Route::get('tagihan/{bill}', [KasirBillController::class, 'show'])->name('bills.show');
+        Route::post('tagihan/{bill}/pay', [KasirBillController::class, 'pay'])->name('bills.pay');
+        Route::post('tagihan/{bill}/close', [KasirBillController::class, 'close'])->name('bills.close');
+        Route::get('pembayaran', [PaymentController::class, 'index'])->name('payments.index');
         Route::post('/order/{order}/confirm', [OrderController::class, 'confirm'])->name('order.confirm');
         Route::post('/order/{order}/pay', [OrderController::class, 'pay'])->name('order.pay');
         Route::post('/order/{order}/cancel', [OrderController::class, 'cancel'])->name('order.cancel');
         Route::post('/order/{order}/complete', [OrderController::class, 'complete'])->name('order.complete');
+    });
+
+Route::prefix('kasir/booking')
+    ->middleware(['web', 'auth', EnsureKasirRole::class])
+    ->name('kasir.booking.')
+    ->group(function () {
+        Route::get('/', [KasirBookingController::class, 'index'])->name('index');
+        Route::post('/{booking}/approve', [KasirBookingController::class, 'approve'])->name('approve');
+        Route::post('/{booking}/reject', [KasirBookingController::class, 'reject'])->name('reject');
     });
 
 Route::prefix('kitchen')
@@ -197,6 +249,7 @@ Route::prefix('kitchen')
     ->name('kitchen.')
     ->group(function () {
         Route::get('/', [KitchenOrderController::class, 'index'])->name('index');
+        Route::get('riwayat', [KitchenHistoryController::class, 'index'])->name('history.index');
         Route::post('/order/{order}/start', [KitchenOrderController::class, 'start'])->name('order.start');
         Route::post('/order/{order}/item-ready/{item}', [KitchenOrderController::class, 'markItemReady'])->name('order.item-ready');
         Route::post('/order/{order}/ready', [KitchenOrderController::class, 'markOrderReady'])->name('order.ready');

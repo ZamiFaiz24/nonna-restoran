@@ -27,7 +27,10 @@ class OrderStatusController extends Controller
 
         $table = RestaurantTable::query()->find($order->table_id);
 
-        return view('pages.order-status', compact('order', 'items', 'table'));
+        $tableSession = $order->tableSession()->with('bill')->first();
+        $bill = $tableSession?->bill;
+
+        return view('pages.order-status', compact('order', 'items', 'table', 'tableSession', 'bill'));
     }
 
     /**

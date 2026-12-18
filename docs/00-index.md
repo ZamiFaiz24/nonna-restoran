@@ -1,24 +1,37 @@
-# Dokumentasi Restoran
+# Dokumentasi Nonna Trattoria
 
 Kumpulan dokumen perancangan produk dan teknis untuk aplikasi restoran (dine-in QR ordering).
 Dokumen ini adalah **sumber kebenaran** untuk scope, keputusan, dan progres.
 
-- Versi: **0.1 (Draft)**
-- Terakhir diperbarui: 2026-11-28
-- Status project: M1 - redesign seluruh halaman publik selesai; menunggu review visual final sebelum M2
+- Versi: **0.2 (Draft)**
+- Terakhir diperbarui: 2026-12-12
+- Status project: M1-M4 selesai; M5 (polish, QA, demo/deploy) berikutnya
 
 ## Daftar Dokumen
 
 | No | Dokumen | Isi | Status |
 | --- | --- | --- | --- |
-| 00 | [Index](00-index.md) | Daftar dokumen, decision log, cara maintain | Draft |
-| 01 | [PRD](01-prd.md) | Visi, persona, user story, requirement, aturan bisnis, metrik | Draft |
-| 02 | [Sitemap & Flow](02-sitemap-flow.md) | Peta halaman, route, alur tiap peran | Draft |
-| 03 | [Arsitektur](03-arsitektur.md) | Stack, modul, panel, keamanan, keputusan teknis | Draft |
-| 04 | [Database](04-database.md) | ERD, spesifikasi tabel, seeder | Draft |
-| 05 | [UI Spec](05-ui-spec.md) | Design token, komponen, spesifikasi per halaman | Draft |
-| 06 | [Roadmap](06-roadmap.md) | Milestone, backlog, Definition of Done | Draft |
-| 07 | [Testing](07-testing.md) | Strategi test, matriks test, QA checklist | Draft |
+| 00 | [Index](00-index.md) | Daftar dokumen, decision log, cara maintain | Review |
+| 01 | [PRD](01-prd.md) | Visi, persona, user story, requirement, aturan bisnis, metrik | Review |
+| 02 | [Sitemap & Flow](02-sitemap-flow.md) | Peta halaman, route, alur tiap peran | Review |
+| 03 | [Arsitektur](03-arsitektur.md) | Stack, modul, panel, keamanan, keputusan teknis | Review |
+| 04 | [Database](04-database.md) | ERD, spesifikasi tabel, seeder | Review |
+| 05 | [UI Spec](05-ui-spec.md) | Design token, komponen, spesifikasi per halaman | Review |
+| 06 | [Roadmap](06-roadmap.md) | Milestone, backlog, Definition of Done | Review |
+| 07 | [Testing](07-testing.md) | Strategi test, matriks test, QA checklist | Review |
+
+## Status Implementasi
+
+- Brand final: **Nonna Trattoria**; placeholder "Restoran" pada dokumen lama tidak dipakai di UI.
+- M1-M4 selesai: redesign halaman publik, database + panel admin manual, alur QR/cart/checkout/kasir/kitchen, dan booking.
+- Auth staf memakai Laravel Breeze di `/login`; role `admin`, `kasir`, dan `kitchen`.
+- Panel staf memakai Blade + controller manual, header atas, navbar horizontal per role, dan dropdown profil.
+- Halaman admin Menu memakai card grid per kategori dengan filter kategori + pencarian; status dan unggulan tampil sebagai badge di kartu.
+- Logo **Nonna Trattoria** (wordmark + emblem) tersedia dalam SVG/PNG dan sudah dipakai di navbar publik, footer, login, header staf/admin, favicon, serta touch icon.
+- Route operasional tambahan: `/admin/laporan`, `/kasir/pembayaran`, dan `/kitchen/riwayat`.
+- `App\Support\DemoOrder` masih dipakai untuk halaman status demo `/status`; pesanan nyata memakai data database.
+- Milestone berikutnya: M5 (polish, QA, performa, persiapan demo/deploy).
+- Dokumen 03-05 masih memuat sebagian rancangan awal; keputusan final yang menggantikan bagian tersebut dicatat di Decision Log ini.
 
 ## Urutan Baca
 
@@ -67,3 +80,8 @@ Dokumen ini adalah **sumber kebenaran** untuk scope, keputusan, dan progres.
 | 2026-12-04 | Font **self-hosted** (latin subset) + Bootstrap Icons di-subset ke ikon yang dipakai | Menghapus render-blocking request ke Google Fonts/CDN; ikon turun dari 127 KB ke 4 KB |
 | 2026-12-04 | Gambar publik memakai **WebP** + varian `card-`/`thumb-` | Transfer gambar lebih kecil dan sesuai ukuran tampil; JPG asli tetap disimpan sebagai sumber |
 | 2026-12-04 | CSS publik memakai **PurgeCSS** + import Bootstrap per komponen; JS hanya `Collapse` + `Tab` | CSS 193 KB → 66 KB, JS 143 KB → 23 KB; Lighthouse mobile home 99, menu 93 |
+| 2026-12-12 | Nama brand ditetapkan menjadi **Nonna Trattoria** | Identitas visual dan nama restoran final untuk demo dan portfolio |
+| 2026-12-12 | Panel staf final memakai Blade + controller manual, bukan Filament; auth memakai Laravel Breeze di `/login` | Kontrol penuh UI/otorisasi; satu login untuk semua role staf |
+| 2026-12-12 | Navigasi staf memakai header atas + navbar horizontal per role dan dropdown profil; ditambah laporan admin, riwayat pembayaran kasir, dan riwayat dapur | Menyamakan pola panel staf dan melengkapi kebutuhan operasional |
+| 2026-12-12 | Logo Nonna Trattoria (wordmark + emblem, "Nonna" dominan) diterapkan di navbar, footer, login, header staf/admin, favicon, dan touch icon; aset SVG + PNG disimpan di `public/img/logo/`, termasuk varian PNG kecil untuk UI | Identitas brand konsisten di semua titik masuk; SVG untuk kebutuhan vektor, PNG untuk UI agar ringan |
+| 2026-12-12 | Halaman admin Menu memakai card grid per kategori, pill kategori, pencarian, dan aksi Edit/Hapus di menu tiga titik | Tabel kurang cocok untuk konten visual; kartu mempercepat pengenalan foto, harga, dan status |

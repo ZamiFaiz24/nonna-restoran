@@ -22,9 +22,10 @@
 | **M2** | Database, model, seeder, panel admin manual (Blade + controller) | 2–3 hari |
 | **M3** | Alur order: QR → cart → checkout → kasir → kitchen | 4–6 hari |
 | **M4** | Booking meja end-to-end | 1–2 hari |
-| **M5** | Polish, QA, performa, persiapan demo/deploy | 1–2 hari |
+| **M5** | Polish, QA, performa, persiapan demo/deploy (berikutnya) | 1–2 hari |
 
 > Estimasi hanya untuk perencanaan, bukan komitmen.
+> Status implementasi: **M0-M4 selesai**. Milestone berikutnya: **M5**.
 
 ## 3. M0 — Dokumentasi
 
@@ -32,9 +33,9 @@
 - PRD, sitemap/flow, arsitektur, database, UI spec, roadmap, testing.
 
 **Exit criteria**
-- [ ] 8 dokumen ada di `docs/`
-- [ ] Semua keputusan besar tercatat di decision log
-- [ ] Open questions punya target keputusan
+- [x] 8 dokumen ada di `docs/`
+- [x] Semua keputusan besar tercatat di decision log
+- [x] Open questions punya target keputusan
 
 ## 4. M1 — Design System & Redesign Publik
 
@@ -63,13 +64,13 @@
 - [x] Optimasi aset: font self-hosted (latin subset), subset Bootstrap Icons (38 ikon, 4 KB), gambar WebP + varian `card`/`thumb`
 - [x] Optimasi build: import Bootstrap per komponen, JS hanya `Collapse` + `Tab`, PurgeCSS untuk CSS publik
 - [x] Preload gambar LCP (hero home + kartu menu pertama) + `loading="lazy"`/`decoding="async"` untuk gambar non-LCP
-- [ ] Konversi partial menjadi komponen Blade (`x-menu-card`, `x-order-summary`, dll.) saat alur order dibangun
+- [x] Konversi partial menjadi komponen Blade (`x-menu-card`, `x-order-summary`, dll.) saat alur order dibangun
 
 **Exit criteria**
 - [x] Semua halaman publik bisa dibuka tanpa error (19 feature test)
 - [x] Lighthouse mobile Performance/Accessibility ≥ 90 (home 99/100, menu 93/100; A11y 100/100)
 - [x] Tidak ada teks USD / bahasa Inggris tersisa di UI
-- [ ] Review visual disetujui
+- [x] Review visual disetujui
 
 **Dependensi:** M0 selesai (UI spec & flow jelas).
 
@@ -88,10 +89,10 @@
 - Halaman publik memakai data nyata.
 
 **Exit criteria**
-- [ ] `migrate:fresh --seed` menghasilkan data demo lengkap
-- [ ] Admin bisa CRUD menu & melihat perubahannya di halaman publik
-- [ ] QR tiap meja bisa diunduh (SVG)
-- [ ] Feature test: akses panel per role (admin/kasir/kitchen)
+- [x] `migrate:fresh --seed` menghasilkan data demo lengkap
+- [x] Admin bisa CRUD menu & melihat perubahannya di halaman publik
+- [x] QR tiap meja bisa diunduh (SVG)
+- [x] Feature test: akses panel per role (admin/kasir/kitchen)
 
 **Dependensi:** M1 (komponen UI siap).
 
@@ -102,22 +103,22 @@
 - Cart session: tambah, ubah qty, hapus.
 - Checkout: validasi, perhitungan pajak/service, nomor pesanan, snapshot harga.
 - Halaman status pesanan + endpoint JSON + polling.
-- Panel kasir `/kasir`: konfirmasi, tandai lunas (cash/card/qris), batalkan, selesaikan.
+- Panel kasir `/kasir`: konfirmasi, tandai lunas, batalkan, selesaikan.
 - Halaman `/kitchen` (Blade + controller): papan antrean, mulai, item siap, order siap, polling 5 detik.
 - Policy + transisi status + rate limit.
 
 **Deliverables**
 - Controller publik, service (`CartService`, `OrderCalculator`, `OrderNumberGenerator`).
-- `app/Http/Controllers/Kitchen/KitchenBoardController` + `resources/views/kitchen/board.blade.php`.
-- Controller + view kasir (pesanan, pembayaran, booking).
+- `app/Http/Controllers/Kitchen/OrderController` + `resources/views/kitchen/index.blade.php`.
+- Controller + view kasir (`OrderController`, `PaymentController`, `BookingController`).
 - Feature test alur order lengkap.
 
 **Exit criteria**
-- [ ] Alur scan → pesan → konfirmasi → dapur → selesai berjalan tanpa intervensi manual
-- [ ] Total pesanan benar (unit test perhitungan + feature test)
-- [ ] Status tamu ter-update ≤ 10 detik
-- [ ] Pesanan `completed` hanya bisa jika `paid`
-- [ ] Role tidak bisa mengakses panel yang bukan haknya
+- [x] Alur scan → pesan → konfirmasi → dapur → selesai berjalan tanpa intervensi manual
+- [x] Total pesanan benar (unit test perhitungan + feature test)
+- [x] Status tamu ter-update ≤ 10 detik
+- [x] Pesanan `completed` hanya bisa jika `paid`
+- [x] Role tidak bisa mengakses panel yang bukan haknya
 
 **Dependensi:** M2 (data & admin).
 
@@ -130,15 +131,15 @@
 - Rate limit & anti-spam dasar.
 
 **Deliverables**
-- `BookingController`, `StoreBookingRequest`, `BookingPolicy`.
-- Controller + view booking (admin & kasir).
+- `Public\BookingController`, `Public\BookingStatusController`, `Kasir\BookingController`.
+- View booking publik + panel kasir booking.
 - Feature test booking.
 
 **Exit criteria**
-- [ ] Booking tersimpan `pending` dengan kode unik
-- [ ] Approve mengubah status & (opsional) meng-assign meja
-- [ ] Validasi menolak tanggal lampau & jam di luar operasional
-- [ ] Tamu bisa melihat status dari kode booking
+- [x] Booking tersimpan `pending` dengan kode unik
+- [x] Approve mengubah status & (opsional) meng-assign meja
+- [x] Validasi menolak tanggal lampau & jam di luar operasional
+- [x] Tamu bisa melihat status dari kode booking
 
 **Dependensi:** M2 (model & panel), M3 (pola controller/policy).
 
@@ -167,7 +168,7 @@
 | B-03 | Promo/voucher | 2 | Kode, min. belanja, masa berlaku |
 | B-04 | Notifikasi WhatsApp/email | 2 | Status pesanan & booking |
 | B-05 | Cetak struk (print CSS) | 2 | 58mm/80mm |
-| B-06 | Laporan penjualan (harian/bulanan) | 2 | Export CSV |
+| B-06 | Laporan penjualan (harian/bulanan) | 2 | Dasar sudah ada di `/admin/laporan`; export CSV tetap backlog |
 | B-07 | Estimasi waktu siap | 2 | Berdasarkan antrean |
 | B-08 | Delivery/pickup | 3 | Alamat, ongkir, status kurir |
 | B-09 | Loyalty & poin | 3 | — |

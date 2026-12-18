@@ -21,8 +21,8 @@ enum UserRole: string
     {
         return match ($panelId) {
             'admin' => $this === self::Admin,
-            'kasir' => in_array($this, [self::Admin, self::Kasir]),
-            'kitchen' => in_array($this, [self::Admin, self::Kitchen]),
+            'kasir' => $this === self::Kasir,
+            'kitchen' => $this === self::Kitchen,
             default => false,
         };
     }

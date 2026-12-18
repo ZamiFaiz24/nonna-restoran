@@ -21,7 +21,7 @@
 </style>
 @endpush
 
-@section('content')
+@section('body')
     <div class="page-head">
         <div>
             <h1 class="page-title">Edit Pengaturan</h1>

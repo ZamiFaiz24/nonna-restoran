@@ -4,7 +4,7 @@
 | --- | --- |
 | Versi | 0.1 (Draft) |
 | Status | Review |
-| Tools | PHPUnit 11, Laravel Test, Livewire Test, `php artisan test` |
+| Tools | PHPUnit 11, Laravel Test, `php artisan test` |
 | DB test | PostgreSQL `restoran_test` (lihat `phpunit.xml`) |
 | Referensi | [01-prd.md](01-prd.md), [06-roadmap.md](06-roadmap.md) |
 
@@ -110,7 +110,7 @@
 | FT-30 | Tandai sebagian item | Order tetap `preparing`, item lain `pending` |
 | FT-31 | Role kasir buka `/kitchen` | 403 |
 
-> Kitchen board adalah Filament custom page, jadi aksi diuji dengan `Livewire::test(KitchenBoard::class)`, sedangkan akses panel diuji lewat HTTP (`/kitchen` → 200/403).
+> Kitchen board adalah halaman Blade + JavaScript polling, bukan Filament/Livewire. Aksi diuji lewat HTTP feature test; akses panel diuji lewat HTTP (`/kitchen` → 200/403).
 
 ### 5.7 Booking
 
@@ -133,6 +133,8 @@
 | FT-41 | Kitchen buka `/admin` | 403 |
 | FT-42 | Guest buka `/kasir` | redirect login |
 | FT-43 | User `is_active=false` login | Ditolak |
+
+Catatan cakupan M4: role-based navigation, `/admin/laporan`, `/kasir/pembayaran`, dan `/kitchen/riwayat` sudah diimplementasikan; test otomatis khusus untuk halaman-halaman tersebut belum ditambahkan.
 
 ## 6. Factory & Seeder Test
 
@@ -174,6 +176,11 @@ Gunakan `DatabaseSeeder` yang sama untuk demo agar data test dan demo tidak meny
 - [ ] Kitchen mulai & selesaikan item
 - [ ] Kasir selesaikan → status `completed`, meja `available`
 - [ ] Booking: submit → approve → status berubah
+- [ ] Login Breeze: admin/kasir/kitchen masuk dan logout
+- [ ] Navbar horizontal menampilkan menu sesuai role
+- [ ] Admin buka `/admin/laporan` dan filter tanggal
+- [ ] Kasir buka `/kasir/pembayaran` dan filter metode/status
+- [ ] Kitchen buka `/kitchen/riwayat`
 - [ ] Logout staf → panel tidak bisa diakses
 
 ### 7.4 Kasus Negatif

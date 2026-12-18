@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Bill;
 use App\Models\Category;
 use App\Models\Menu;
 use App\Models\Order;
@@ -52,6 +53,7 @@ class OrderFlowTest extends TestCase
         $order = Order::query()->firstOrFail();
 
         $this->assertSame($table->id, $order->table_id);
+        $this->assertNotNull($order->table_session_id);
         $this->assertSame('Budi', $order->customer_name);
         $this->assertSame('pending', $order->status);
         $this->assertSame('unpaid', $order->payment_status);
@@ -68,21 +70,6 @@ class OrderFlowTest extends TestCase
         $this->assertSame('confirmed', $order->status);
         $this->assertSame($kasir->id, $order->confirmed_by);
         $this->assertNotNull($order->confirmed_at);
-
-        $this->actingAs($kasir)
-            ->post(route('kasir.order.pay', $order))
-            ->assertRedirect();
-
-        $order->refresh();
-
-        $this->assertSame('paid', $order->payment_status);
-        $this->assertDatabaseHas('payments', [
-            'order_id' => $order->id,
-            'method' => 'cash',
-            'amount' => $order->total,
-            'status' => 'paid',
-            'received_by' => $kasir->id,
-        ]);
 
         $this->actingAs($kitchen)
             ->post(route('kitchen.order.start', $order))
@@ -112,6 +99,95 @@ class OrderFlowTest extends TestCase
 
         $this->assertSame('ready', $order->status);
 
+        $this->post(route('order.bill', ['number' => $order->number]))
+            ->assertRedirect();
+
+        $bill = Bill::query()
+            ->where('table_session_id', $order->table_session_id)
+            ->firstOrFail();
+
+        $this->assertSame('requested', $bill->status);
+        $this->assertSame($order->total, $bill->total);
+
+        $this->actingAs($kasir)
+            ->post(route('kasir.bills.pay', $bill), [
+                'payments' => [[
+                    'method' => 'cash',
+                    'amount' => $bill->total,
+                    'tendered_amount' => $bill->total + 10000,
+                ]],
+            ])
+            ->assertRedirect();
+
+        $bill->refresh();
+        $order->refresh();
+
+        $this->assertSame('paid', $bill->status);
+        $this->assertSame('paid', $order->payment_status);
+        $this->assertDatabaseHas('payments', [
+            'bill_id' => $bill->id,
+            'order_id' => null,
+            'method' => 'cash',
+            'amount' => $bill->total,
+            'change_amount' => 10000,
+            'status' => 'paid',
+            'received_by' => $kasir->id,
+        ]);
+
+        $this->actingAs($kasir)
+            ->post(route('kasir.bills.close', $bill))
+            ->assertRedirect(route('kasir.bills.index'));
+
+        $order->refresh();
+        $bill->refresh();
+
+        $this->assertSame('completed', $order->status);
+        $this->assertNotNull($order->completed_at);
+        $this->assertSame('closed', $bill->tableSession->status);
+        $this->assertNotNull($bill->tableSession->closed_at);
+        $this->assertSame('available', $table->refresh()->status);
+
+        $this->get(route('order.show', ['number' => $order->number]))
+            ->assertOk()
+            ->assertSee('Selesai');
+    }
+
+    public function test_cashier_can_pay_and_complete_ready_order(): void
+    {
+        $kasir = User::factory()->kasir()->create();
+        $table = RestaurantTable::factory()->create();
+
+        $order = Order::query()->create([
+            'number' => 'ORD-261212-099',
+            'table_id' => $table->id,
+            'customer_name' => 'Budi',
+            'status' => 'ready',
+            'payment_status' => 'unpaid',
+            'subtotal' => 25000,
+            'tax' => 2500,
+            'service' => 1250,
+            'total' => 28750,
+            'access_token' => (string) Str::uuid(),
+        ]);
+
+        $this->actingAs($kasir)
+            ->get(route('kasir.index'))
+            ->assertOk()
+            ->assertSee('Bayar');
+
+        $this->actingAs($kasir)
+            ->post(route('kasir.order.pay', $order))
+            ->assertRedirect();
+
+        $order->refresh();
+
+        $this->assertSame('paid', $order->payment_status);
+        $this->assertDatabaseHas('payments', [
+            'order_id' => $order->id,
+            'status' => 'paid',
+            'received_by' => $kasir->id,
+        ]);
+
         $this->actingAs($kasir)
             ->post(route('kasir.order.complete', $order))
             ->assertRedirect();
@@ -120,10 +196,6 @@ class OrderFlowTest extends TestCase
 
         $this->assertSame('completed', $order->status);
         $this->assertNotNull($order->completed_at);
-
-        $this->get(route('order.show', ['number' => $order->number]))
-            ->assertOk()
-            ->assertSee('Selesai');
     }
 
     public function test_kitchen_cannot_access_kasir_panel(): void

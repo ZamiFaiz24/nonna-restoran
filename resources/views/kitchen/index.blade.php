@@ -4,8 +4,6 @@
 
 @section('body-class', 'body--kitchen')
 
-@section('main-class', 'main--wide')
-
 @push('head')
     <style>
         .kitchen-page{display:flex;flex-direction:column;gap:1.25rem}
@@ -95,7 +93,7 @@
     </style>
 @endpush
 
-@section('content')
+@section('body')
     <div class="kitchen-page">
         <header class="kitchen-head">
             <div>
@@ -183,9 +181,9 @@
                                                     <div class="order-card__number">{{ $order->number }}</div>
                                                     <div class="order-card__time">
                                                         @if ($elapsed !== null)
-                                                            Menunggu <strong>{{ $elapsed }} mnt</strong> &middot;
+                                                            {{ $isPreparing ? 'Diproses' : 'Menunggu' }} <strong>{{ $elapsed }} mnt</strong> &middot;
                                                         @endif
-                                                        {{ $order->created_at?->format('H:i') }}
+                                                        {{ $order->confirmed_at?->format('H:i') ?? $order->created_at?->format('H:i') }}
                                                     </div>
                                                 </div>
 
@@ -203,7 +201,7 @@
                                             <div class="order-card__meta">
                                                 <span><span class="meta-label">Meja</span> <strong>{{ $order->table?->number ?? '-' }}</strong></span>
                                                 <span><span class="meta-label">Nama</span> <strong>{{ $order->customer_name ?: '-' }}</strong></span>
-                                                <span><span class="meta-label">Total</span> <strong>Rp {{ number_format($order->total, 0, ',', '.') }}</strong></span>
+                                                <span><span class="meta-label">Item</span> <strong>{{ $totalItems }} item</strong></span>
                                             </div>
 
                                             <div class="order-card__body">
@@ -303,6 +301,8 @@
             var liveLabel = document.querySelector('[data-kitchen-live-label]');
             var clock = document.querySelector('[data-kitchen-clock]');
             var knownOrders = new Set();
+            var isRefreshing = false;
+            var isSubmitting = false;
 
             list.querySelectorAll('[data-order-number]').forEach(function (card) {
                 knownOrders.add(card.dataset.orderNumber);
@@ -366,9 +366,16 @@
             };
 
             var refresh = function () {
-                if (document.hidden) {
+                if (document.hidden || isRefreshing || isSubmitting) {
                     return;
                 }
+
+                // Jangan ganti kartu saat fokus sedang berada di dalam antrean.
+                if (list.contains(document.activeElement)) {
+                    return;
+                }
+
+                isRefreshing = true;
 
                 fetch(window.location.href, {
                     headers: {
@@ -376,6 +383,7 @@
                         'X-Requested-With': 'XMLHttpRequest',
                     },
                     credentials: 'same-origin',
+                    cache: 'no-store',
                 })
                     .then(function (response) {
                         if (!response.ok) {
@@ -389,7 +397,13 @@
                         var doc = parser.parseFromString(html, 'text/html');
                         var freshList = doc.getElementById('kitchen-order-list');
 
+                        if (isSubmitting) {
+                            return;
+                        }
+
                         if (!freshList) {
+                            setConnectionState(false);
+
                             return;
                         }
 
@@ -400,8 +414,20 @@
                     })
                     .catch(function () {
                         setConnectionState(false);
+                    })
+                    .finally(function () {
+                        isRefreshing = false;
                     });
             };
+
+            list.addEventListener('submit', function () {
+                isSubmitting = true;
+            });
+
+            window.addEventListener('pageshow', function () {
+                isRefreshing = false;
+                isSubmitting = false;
+            });
 
             renderClock();
             window.setInterval(renderClock, 30000);

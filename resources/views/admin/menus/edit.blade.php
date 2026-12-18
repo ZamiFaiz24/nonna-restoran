@@ -25,7 +25,7 @@
 </style>
 @endpush
 
-@section('content')
+@section('body')
     <div class="page-head">
         <div>
             <h1 class="page-title">Edit Menu</h1>
@@ -95,8 +95,9 @@
 
         <div class="field">
             <label for="image">Gambar</label>
-            @if ($menu->image)
-                <img class="thumb" src="{{ asset('storage/'.str_replace('public/', '', $menu->image)) }}" alt="{{ $menu->name }}">
+            @php($imageUrl = $menu->imageUrl())
+            @if ($imageUrl)
+                <img class="thumb" src="{{ $imageUrl }}" alt="{{ $menu->name }}">
             @endif
             <input id="image" type="file" name="image" accept="image/*">
             <div class="help">Biarkan kosong jika tidak ingin mengganti gambar.</div>
