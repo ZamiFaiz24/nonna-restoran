@@ -1,0 +1,58 @@
+        .pay-page{display:flex;flex-direction:column;gap:1.35rem}
+        .pay-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+        .pay-head h1{margin:0;font-size:1.6rem;font-weight:800;letter-spacing:-.02em}
+        .pay-head .page-sub{margin:.35rem 0 0;color:var(--muted);font-size:.88rem}
+        .pay-filter{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;align-items:end;gap:.5rem;padding:.75rem .9rem;border:1px solid var(--line);border-radius:12px;background:var(--surface-muted)}
+        .pay-filter label{display:flex;flex-direction:column;gap:.25rem;color:var(--muted);font-size:.66rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+        .pay-filter input,.pay-filter select{width:100%;padding:.45rem .55rem;border:1px solid var(--line-strong);border-radius:8px;background:#FFFFFF;color:var(--ink);font:inherit;font-size:.78rem;outline:none}
+        .pay-filter input:focus,.pay-filter select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(194,65,12,.12)}
+        .pay-filter__actions{display:flex;gap:.4rem}
+        .pay-btn{display:inline-flex;align-items:center;justify-content:center;gap:.3rem;padding:.5rem .8rem;border:1px solid transparent;border-radius:8px;font:inherit;font-size:.78rem;font-weight:800;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+        .pay-btn--brand{background:var(--brand);color:#FFFFFF}
+        .pay-btn--brand:hover{background:var(--brand-strong)}
+        .pay-btn--ghost{border-color:var(--line-strong);background:#FFFFFF;color:var(--ink)}
+        .pay-btn--ghost:hover{background:var(--surface-muted)}
+        .pay-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.85rem}
+        .pay-stat{display:flex;align-items:center;gap:.8rem;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:#FFFFFF}
+        .pay-stat__icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface-muted);color:var(--muted)}
+        .pay-stat--brand .pay-stat__icon{border-color:#F0D6C8;background:var(--brand-soft);color:var(--brand)}
+        .pay-stat--cash .pay-stat__icon{border-color:#BBF7D0;background:#F0FDF4;color:var(--basil)}
+        .pay-stat--noncash .pay-stat__icon{border-color:#BFDBFE;background:#EFF6FF;color:#1E40AF}
+        .pay-stat__label{margin:0;color:var(--muted);font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+        .pay-stat__value{margin:.2rem 0 0;font-size:1.35rem;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+        .pay-panel{border:1px solid var(--line);border-radius:16px;background:#FFFFFF;overflow:hidden}
+        .pay-panel__head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;padding:1rem 1.15rem;border-bottom:1px solid var(--line)}
+        .pay-panel__head h2{margin:0;font-size:1rem;font-weight:800;letter-spacing:-.01em}
+        .pay-panel__head span{color:var(--muted);font-size:.74rem;font-weight:700}
+        .pay-table-wrap{overflow-x:auto}
+        .pay-table{width:100%;min-width:960px;border-collapse:collapse;font-size:.84rem}
+        .pay-table th,.pay-table td{padding:.72rem 1rem;border-bottom:1px solid #F4F0EA;text-align:left;vertical-align:middle}
+        .pay-table th{background:#FBF8F4;color:var(--muted);font-size:.66rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+        .pay-table tbody tr:last-child td{border-bottom:0}
+        .pay-table tbody tr:hover{background:#FDFBF8}
+        .pay-table .is-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+        .pay-order{display:flex;flex-direction:column;gap:.15rem}
+        .pay-order strong{font-weight:800}
+        .pay-order span{color:var(--muted);font-size:.72rem}
+        .pay-meta{display:flex;flex-direction:column;gap:.12rem}
+        .pay-meta span{color:var(--muted);font-size:.72rem}
+        .pay-badge{display:inline-flex;align-items:center;gap:.3rem;padding:.22rem .55rem;border:1px solid transparent;border-radius:999px;font-size:.68rem;font-weight:800;white-space:nowrap}
+        .pay-badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.9}
+        .pay-badge--cash{border-color:#BBF7D0;background:#DCFCE7;color:#15803D}
+        .pay-badge--card{border-color:#BFDBFE;background:#DBEAFE;color:#1E40AF}
+        .pay-badge--qris{border-color:#FDE68A;background:#FEF3C7;color:#92400E}
+        .pay-badge--gateway{border-color:#E9D5FF;background:#F3E8FF;color:#6B21A8}
+        .pay-badge--paid{border-color:#BBF7D0;background:#DCFCE7;color:#15803D}
+        .pay-badge--pending{border-color:#FDE68A;background:#FEF3C7;color:#92400E}
+        .pay-badge--failed{border-color:#FECACA;background:#FEE2E2;color:#991B1B}
+        .pay-badge--refunded{border-color:#BFDBFE;background:#DBEAFE;color:#1E40AF}
+        .pay-amount{font-weight:800}
+        .pay-empty{display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:3.5rem 1.5rem;text-align:center;color:var(--muted)}
+        .pay-empty__icon{display:flex;align-items:center;justify-content:center;width:64px;height:64px;margin-bottom:.35rem;border-radius:50%;background:var(--brand-soft);color:var(--brand)}
+        .pay-empty strong{color:var(--ink);font-size:1.02rem}
+        .pay-empty p{margin:0;max-width:42ch;font-size:.84rem}
+        .pay-alert{margin-bottom:1rem;padding:.75rem 1rem;border:1px solid #FECACA;border-radius:10px;background:#FEF2F2;color:#991B1B;font-size:.82rem}
+        .pay-alert ul{margin:.25rem 0 0;padding-left:1.1rem}
+        @media (max-width:1100px){.pay-filter{grid-template-columns:repeat(3,minmax(0,1fr))}.pay-filter__actions{grid-column:1/-1}}
+        @media (max-width:640px){.pay-head h1{font-size:1.4rem}.pay-filter{grid-template-columns:1fr 1fr}.pay-filter__actions{grid-column:1/-1}.pay-filter__actions .pay-btn{flex:1}}
+        @media print{.pay-filter{display:none}.pay-panel{box-shadow:none}}
