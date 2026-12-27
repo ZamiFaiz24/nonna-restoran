@@ -39,13 +39,10 @@
     $statusSequence = array_keys($timelineSteps);
     $currentStepIndex = array_search($order->status, $statusSequence, true);
     $currentStepIndex = $currentStepIndex === false ? -1 : $currentStepIndex;
-
-    $hasUnreadySessionOrders = $tableSession?->orders()
-        ->whereNotIn('status', ['ready', 'completed', 'cancelled'])
-        ->exists() ?? false;
 @endphp
 
 @push('head')
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <style>
         .order-panel{background:#fff;border:1px solid rgba(28,25,23,.08);border-radius:.9rem;padding:1.25rem}
         .order-panel h2{font-size:1.05rem;margin:0 0 1rem}
@@ -183,6 +180,52 @@
                 }
 
                 renderTimeline(status);
+
+                var orderActions = document.getElementById('order-actions');
+
+                if (orderActions) {
+                    while (orderActions.firstChild) {
+                        orderActions.removeChild(orderActions.firstChild);
+                    }
+
+                    var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+                    var csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
+
+                    if (data.bill_url) {
+                        var billLink = document.createElement('a');
+                        billLink.className = 'btn btn-brand';
+                        billLink.href = data.bill_url;
+                        billLink.textContent = 'Lihat Tagihan';
+                        orderActions.appendChild(billLink);
+                    } else if (data.can_request_bill) {
+                        var billForm = document.createElement('form');
+                        billForm.method = 'POST';
+                        billForm.action = @json(route('order.bill', ['number' => $order->number]));
+                        billForm.onsubmit = function () {
+                            return window.confirm('Minta tagihan meja? Setelah ini pesanan baru tidak dapat ditambahkan.');
+                        };
+
+                        var csrfInput = document.createElement('input');
+                        csrfInput.type = 'hidden';
+                        csrfInput.name = '_token';
+                        csrfInput.value = csrfToken;
+                        billForm.appendChild(csrfInput);
+
+                        var billButton = document.createElement('button');
+                        billButton.type = 'submit';
+                        billButton.className = 'btn btn-brand';
+                        billButton.textContent = 'Minta Tagihan';
+                        billForm.appendChild(billButton);
+
+                        orderActions.appendChild(billForm);
+                    }
+
+                    var menuLink = document.createElement('a');
+                    menuLink.className = 'btn btn-brand';
+                    menuLink.href = @json(route('menu'));
+                    menuLink.textContent = 'Kembali ke Menu';
+                    orderActions.appendChild(menuLink);
+                }
 
                 return status === 'completed' || status === 'cancelled';
             };
@@ -362,12 +405,12 @@
                                 </div>
                             @endif
 
-                            <div class="order-actions">
+                            <div class="order-actions" id="order-actions">
                                 @if ($bill)
                                     <a class="btn btn-brand" href="{{ route('bill.show', ['token' => $bill->access_token]) }}">
                                         Lihat Tagihan
                                     </a>
-                                @elseif ($tableSession && $tableSession->isOpen() && $order->status !== 'cancelled' && ! $hasUnreadySessionOrders)
+                                @elseif ($canRequestBill)
                                     <form method="POST" action="{{ route('order.bill', ['number' => $order->number]) }}"
                                           onsubmit="return confirm('Minta tagihan meja? Setelah ini pesanan baru tidak dapat ditambahkan.');">
                                         @csrf
