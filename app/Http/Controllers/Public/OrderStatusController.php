@@ -51,6 +51,7 @@ class OrderStatusController extends Controller
         return response()->json([
             'status' => $order->status,
             'payment_status' => $order->payment_status,
+            'session_status' => $tableSession?->status,
             'can_request_bill' => $this->canRequestBill($order, $tableSession, $bill),
             'bill_url' => $bill
                 ? route('bill.show', ['token' => $bill->access_token])

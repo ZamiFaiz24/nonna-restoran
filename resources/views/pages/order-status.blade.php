@@ -75,6 +75,14 @@
         .timeline-step.is-current .timeline-dot{background:var(--brand, #C2410C)}
         .timeline-label{display:block;font-weight:600}
         .timeline-step.is-completed .timeline-label,.timeline-step.is-current .timeline-label{color:var(--ink, #1C1917)}
+        .order-modal{position:fixed;inset:0;z-index:1090;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(28,25,23,.45)}
+        .order-modal[hidden]{display:none}
+        .order-modal__card{width:min(100%,24rem);padding:1.25rem;border:1px solid var(--line);border-radius:.9rem;background:var(--surface);color:var(--ink);text-align:center}
+        .order-modal__card h2{margin:0 0 .5rem;font-size:1.1rem;color:var(--ink)}
+        .order-modal__card p{margin:0 0 1rem;color:var(--ink)}
+        .order-modal__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}
+        .order-modal__close{min-width:6rem;background:var(--brand);border-color:var(--brand);color:var(--surface)}
+        .order-modal__close:hover,.order-modal__close:active{background:var(--brand-hover);border-color:var(--brand-hover)}
     </style>
 @endpush
 
@@ -84,12 +92,18 @@
             var statusBadge = document.getElementById('order-status-badge');
             var paymentBadge = document.getElementById('order-payment-badge');
             var timeline = document.getElementById('order-timeline');
+            var orderModal = document.getElementById('order-modal');
+            var orderModalText = document.getElementById('order-modal-text');
+            var orderModalClose = document.getElementById('order-modal-close');
+            var orderClosedModal = document.getElementById('order-closed-modal');
+            var orderClosedModalClose = document.getElementById('order-closed-modal-close');
 
             if (!statusBadge || !paymentBadge) {
                 return;
             }
 
             var statusUrl = @json(route('order.status', ['number' => $order->number]));
+            var orderNumber = @json($order->number);
             var sequence = ['pending', 'confirmed', 'preparing', 'ready', 'completed'];
 
             var statusLabels = {
@@ -163,15 +177,179 @@
                 });
             };
 
+            var modalTriggerElement = null;
+
+            var openOrderModal = function (message) {
+                if (!orderModal || !orderModalText || !orderModalClose) {
+                    return;
+                }
+
+                if (!orderModal.hidden) {
+                    orderModalText.textContent = message;
+                    orderModalClose.focus();
+
+                    return;
+                }
+
+                modalTriggerElement = document.activeElement;
+                orderModalText.textContent = message;
+                orderModal.hidden = false;
+                orderModalClose.focus();
+            };
+
+            var closeOrderModal = function () {
+                if (!orderModal || orderModal.hidden) {
+                    return;
+                }
+
+                orderModal.hidden = true;
+
+                if (modalTriggerElement && typeof modalTriggerElement.focus === 'function') {
+                    modalTriggerElement.focus();
+                }
+
+                modalTriggerElement = null;
+            };
+
+            if (orderModal) {
+                orderModal.addEventListener('click', function (event) {
+                    if (event.target === orderModal) {
+                        closeOrderModal();
+                    }
+                });
+            }
+
+            if (orderModalClose) {
+                orderModalClose.addEventListener('click', closeOrderModal);
+            }
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && orderModal && !orderModal.hidden) {
+                    closeOrderModal();
+                }
+            });
+
+            var orderClosedModalTriggerElement = null;
+
+            var openOrderClosedModal = function () {
+                if (!orderClosedModal || !orderClosedModalClose) {
+                    return;
+                }
+
+                if (!orderClosedModal.hidden) {
+                    orderClosedModalClose.focus();
+
+                    return;
+                }
+
+                orderClosedModalTriggerElement = document.activeElement;
+                orderClosedModal.hidden = false;
+                orderClosedModalClose.focus();
+            };
+
+            var closeOrderClosedModal = function () {
+                if (!orderClosedModal || orderClosedModal.hidden) {
+                    return;
+                }
+
+                orderClosedModal.hidden = true;
+
+                if (orderClosedModalTriggerElement && typeof orderClosedModalTriggerElement.focus === 'function') {
+                    orderClosedModalTriggerElement.focus();
+                }
+
+                orderClosedModalTriggerElement = null;
+            };
+
+            if (orderClosedModal) {
+                orderClosedModal.addEventListener('click', function (event) {
+                    if (event.target === orderClosedModal) {
+                        closeOrderClosedModal();
+                    }
+                });
+            }
+
+            if (orderClosedModalClose) {
+                orderClosedModalClose.addEventListener('click', closeOrderClosedModal);
+            }
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && orderClosedModal && !orderClosedModal.hidden) {
+                    closeOrderClosedModal();
+                }
+            });
+
             var applyStatus = function (data) {
+                var prevStatus = statusBadge.dataset.status;
+                var prevPayment = paymentBadge.dataset.paymentStatus;
+                var orderActions = document.getElementById('order-actions');
+                var prevSession = orderActions ? orderActions.dataset.sessionStatus : '';
                 var status = data.status;
                 var paymentStatus = data.payment_status;
+                var sessionStatus = data.session_status || '';
 
                 applyBadge(statusBadge, statusLabels[status] || status, statusClasses[status] || 'badge--info');
                 applyBadge(paymentBadge, paymentLabels[paymentStatus] || paymentStatus, paymentClasses[paymentStatus] || 'badge--warn');
 
                 statusBadge.dataset.status = status;
                 paymentBadge.dataset.paymentStatus = paymentStatus;
+
+                var modalKind = null;
+                var modalMessage = '';
+
+                if (paymentStatus === 'paid' && prevPayment !== 'paid') {
+                    modalKind = 'paid';
+                    modalMessage = 'Pembayaran diterima, terima kasih.';
+                } else if (status === 'ready' && prevStatus !== 'ready') {
+                    modalKind = 'ready';
+                    modalMessage = 'Pesanan Anda sudah siap.';
+                }
+
+                if (modalKind) {
+                    var modalKey = 'order-modal-shown:' + orderNumber + ':' + modalKind;
+                    var modalAlreadyShown = false;
+
+                    try {
+                        modalAlreadyShown = window.sessionStorage.getItem(modalKey) !== null;
+                    } catch (error) {
+                        modalAlreadyShown = false;
+                    }
+
+                    if (!modalAlreadyShown) {
+                        openOrderModal(modalMessage);
+
+                        try {
+                            window.sessionStorage.setItem(modalKey, '1');
+                        } catch (error) {
+                            // Storage unavailable; the modal is still displayed.
+                        }
+                    }
+                }
+
+                if (prevSession === 'open' && sessionStatus === 'closed') {
+                    var closedModalKey = 'order-closed-modal-shown:' + orderNumber;
+                    var closedModalAlreadyShown = false;
+
+                    try {
+                        closedModalAlreadyShown = window.sessionStorage.getItem(closedModalKey) !== null;
+                    } catch (error) {
+                        closedModalAlreadyShown = false;
+                    }
+
+                    if (!closedModalAlreadyShown) {
+                        openOrderClosedModal();
+
+                        try {
+                            window.sessionStorage.setItem(closedModalKey, '1');
+                        } catch (error) {
+                            // Storage unavailable; the modal is still displayed.
+                        }
+                    }
+                }
+
+                if (orderActions) {
+                    orderActions.dataset.sessionStatus = sessionStatus;
+                }
 
                 var paymentNote = document.getElementById('order-payment-note');
 
@@ -180,8 +358,6 @@
                 }
 
                 renderTimeline(status);
-
-                var orderActions = document.getElementById('order-actions');
 
                 if (orderActions) {
                     while (orderActions.firstChild) {
@@ -405,7 +581,7 @@
                                 </div>
                             @endif
 
-                            <div class="order-actions" id="order-actions">
+                            <div class="order-actions" id="order-actions" data-session-status="{{ $tableSession?->status }}">
                                 @if ($bill)
                                     <a class="btn btn-brand" href="{{ route('bill.show', ['token' => $bill->access_token]) }}">
                                         Lihat Tagihan
@@ -426,6 +602,25 @@
             </div>
         </section>
     </main>
+
+    <div id="order-modal" class="order-modal" hidden role="dialog" aria-modal="true" aria-labelledby="order-modal-title" aria-describedby="order-modal-text">
+        <div class="order-modal__card">
+            <h2 id="order-modal-title">Notifikasi Pesanan</h2>
+            <p id="order-modal-text"></p>
+            <button type="button" id="order-modal-close" class="btn btn-brand order-modal__close">Oke</button>
+        </div>
+    </div>
+
+    <div id="order-closed-modal" class="order-modal" hidden role="dialog" aria-modal="true" aria-labelledby="order-closed-modal-title" aria-describedby="order-closed-modal-text">
+        <div class="order-modal__card">
+            <h2 id="order-closed-modal-title">Terima kasih sudah berkunjung</h2>
+            <p id="order-closed-modal-text">Meja Anda sudah ditutup.</p>
+            <div class="order-modal__actions">
+                <a class="btn btn-brand" href="{{ route('menu') }}">Pesan Lagi</a>
+                <button type="button" id="order-closed-modal-close" class="btn btn-brand order-modal__close">Tutup</button>
+            </div>
+        </div>
+    </div>
 
     @include('partials.site-footer')
 @endsection

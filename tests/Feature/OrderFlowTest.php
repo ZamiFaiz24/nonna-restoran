@@ -238,6 +238,7 @@ class OrderFlowTest extends TestCase
             ->assertExactJson([
                 'status' => 'confirmed',
                 'payment_status' => 'unpaid',
+                'session_status' => null,
                 'can_request_bill' => false,
                 'bill_url' => null,
             ]);
