@@ -75,6 +75,13 @@
         .timeline-step.is-current .timeline-dot{background:var(--brand, #C2410C)}
         .timeline-label{display:block;font-weight:600}
         .timeline-step.is-completed .timeline-label,.timeline-step.is-current .timeline-label{color:var(--ink, #1C1917)}
+        .order-modal{position:fixed;inset:0;z-index:1090;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(28,25,23,.45)}
+        .order-modal[hidden]{display:none}
+        .order-modal__card{width:min(100%,24rem);padding:1.25rem;border:1px solid var(--line);border-radius:.9rem;background:var(--surface);color:var(--ink);text-align:center}
+        .order-modal__card h2{margin:0 0 .5rem;font-size:1.1rem;color:var(--ink)}
+        .order-modal__card p{margin:0 0 1rem;color:var(--ink)}
+        .order-modal__close{min-width:6rem;background:var(--brand);border-color:var(--brand);color:var(--surface)}
+        .order-modal__close:hover,.order-modal__close:active{background:var(--brand-hover);border-color:var(--brand-hover)}
     </style>
 @endpush
 
@@ -84,12 +91,16 @@
             var statusBadge = document.getElementById('order-status-badge');
             var paymentBadge = document.getElementById('order-payment-badge');
             var timeline = document.getElementById('order-timeline');
+            var orderModal = document.getElementById('order-modal');
+            var orderModalText = document.getElementById('order-modal-text');
+            var orderModalClose = document.getElementById('order-modal-close');
 
             if (!statusBadge || !paymentBadge) {
                 return;
             }
 
             var statusUrl = @json(route('order.status', ['number' => $order->number]));
+            var orderNumber = @json($order->number);
             var sequence = ['pending', 'confirmed', 'preparing', 'ready', 'completed'];
 
             var statusLabels = {
@@ -163,7 +174,61 @@
                 });
             };
 
+            var modalTriggerElement = null;
+
+            var openOrderModal = function (message) {
+                if (!orderModal || !orderModalText || !orderModalClose) {
+                    return;
+                }
+
+                if (!orderModal.hidden) {
+                    orderModalText.textContent = message;
+                    orderModalClose.focus();
+
+                    return;
+                }
+
+                modalTriggerElement = document.activeElement;
+                orderModalText.textContent = message;
+                orderModal.hidden = false;
+                orderModalClose.focus();
+            };
+
+            var closeOrderModal = function () {
+                if (!orderModal || orderModal.hidden) {
+                    return;
+                }
+
+                orderModal.hidden = true;
+
+                if (modalTriggerElement && typeof modalTriggerElement.focus === 'function') {
+                    modalTriggerElement.focus();
+                }
+
+                modalTriggerElement = null;
+            };
+
+            if (orderModal) {
+                orderModal.addEventListener('click', function (event) {
+                    if (event.target === orderModal) {
+                        closeOrderModal();
+                    }
+                });
+            }
+
+            if (orderModalClose) {
+                orderModalClose.addEventListener('click', closeOrderModal);
+            }
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && orderModal && !orderModal.hidden) {
+                    closeOrderModal();
+                }
+            });
+
             var applyStatus = function (data) {
+                var prevStatus = statusBadge.dataset.status;
+                var prevPayment = paymentBadge.dataset.paymentStatus;
                 var status = data.status;
                 var paymentStatus = data.payment_status;
 
@@ -172,6 +237,38 @@
 
                 statusBadge.dataset.status = status;
                 paymentBadge.dataset.paymentStatus = paymentStatus;
+
+                var modalKind = null;
+                var modalMessage = '';
+
+                if (paymentStatus === 'paid' && prevPayment !== 'paid') {
+                    modalKind = 'paid';
+                    modalMessage = 'Pembayaran diterima, terima kasih.';
+                } else if (status === 'ready' && prevStatus !== 'ready') {
+                    modalKind = 'ready';
+                    modalMessage = 'Pesanan Anda sudah siap.';
+                }
+
+                if (modalKind) {
+                    var modalKey = 'order-modal-shown:' + orderNumber + ':' + modalKind;
+                    var modalAlreadyShown = false;
+
+                    try {
+                        modalAlreadyShown = window.sessionStorage.getItem(modalKey) !== null;
+                    } catch (error) {
+                        modalAlreadyShown = false;
+                    }
+
+                    if (!modalAlreadyShown) {
+                        openOrderModal(modalMessage);
+
+                        try {
+                            window.sessionStorage.setItem(modalKey, '1');
+                        } catch (error) {
+                            // Storage unavailable; the modal is still displayed.
+                        }
+                    }
+                }
 
                 var paymentNote = document.getElementById('order-payment-note');
 
@@ -426,6 +523,14 @@
             </div>
         </section>
     </main>
+
+    <div id="order-modal" class="order-modal" hidden role="dialog" aria-modal="true" aria-labelledby="order-modal-title" aria-describedby="order-modal-text">
+        <div class="order-modal__card">
+            <h2 id="order-modal-title">Notifikasi Pesanan</h2>
+            <p id="order-modal-text"></p>
+            <button type="button" id="order-modal-close" class="btn btn-brand order-modal__close">Oke</button>
+        </div>
+    </div>
 
     @include('partials.site-footer')
 @endsection
