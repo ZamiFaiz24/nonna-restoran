@@ -10,6 +10,7 @@ use App\Models\Payment;
 use App\Models\RestaurantTable;
 use App\Models\TableSession;
 use App\Models\User;
+use App\Services\BillService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -406,6 +407,48 @@ class TableBillingTest extends TestCase
         $response->assertSessionHas('error');
         $this->assertSame('unpaid', $order->refresh()->payment_status);
         $this->assertSame(0, Payment::query()->count());
+    }
+
+    public function test_closed_session_status_is_exposed_in_order_polling(): void
+    {
+        $kasir = User::factory()->kasir()->create();
+        $table = RestaurantTable::factory()->create(['status' => 'occupied']);
+        $session = TableSession::query()->create([
+            'restaurant_table_id' => $table->id,
+            'status' => 'open',
+            'opened_at' => now(),
+        ]);
+        $order = $this->makeOrder($table, $session, ['status' => 'ready']);
+        $bill = $this->makeBill($session, $order);
+        $billService = app(BillService::class);
+
+        $bill = $billService->pay($bill, [
+            [
+                'method' => 'cash',
+                'amount' => $bill->total,
+                'tendered_amount' => $bill->total,
+            ],
+        ], $kasir);
+
+        $billService->close($bill, $kasir);
+
+        $this->getJson(route('order.status', ['number' => $order->number]))
+            ->assertOk()
+            ->assertJson([
+                'status' => 'completed',
+                'payment_status' => 'paid',
+                'session_status' => 'closed',
+            ]);
+
+        $this->assertDatabaseHas('table_sessions', [
+            'id' => $session->id,
+            'status' => 'closed',
+        ]);
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'status' => 'completed',
+            'payment_status' => 'paid',
+        ]);
     }
 
     private function makeOrder(RestaurantTable $table, TableSession $session, array $attributes = []): Order

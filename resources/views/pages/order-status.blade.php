@@ -80,6 +80,7 @@
         .order-modal__card{width:min(100%,24rem);padding:1.25rem;border:1px solid var(--line);border-radius:.9rem;background:var(--surface);color:var(--ink);text-align:center}
         .order-modal__card h2{margin:0 0 .5rem;font-size:1.1rem;color:var(--ink)}
         .order-modal__card p{margin:0 0 1rem;color:var(--ink)}
+        .order-modal__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}
         .order-modal__close{min-width:6rem;background:var(--brand);border-color:var(--brand);color:var(--surface)}
         .order-modal__close:hover,.order-modal__close:active{background:var(--brand-hover);border-color:var(--brand-hover)}
     </style>
@@ -94,6 +95,8 @@
             var orderModal = document.getElementById('order-modal');
             var orderModalText = document.getElementById('order-modal-text');
             var orderModalClose = document.getElementById('order-modal-close');
+            var orderClosedModal = document.getElementById('order-closed-modal');
+            var orderClosedModalClose = document.getElementById('order-closed-modal-close');
 
             if (!statusBadge || !paymentBadge) {
                 return;
@@ -226,11 +229,64 @@
                 }
             });
 
+            var orderClosedModalTriggerElement = null;
+
+            var openOrderClosedModal = function () {
+                if (!orderClosedModal || !orderClosedModalClose) {
+                    return;
+                }
+
+                if (!orderClosedModal.hidden) {
+                    orderClosedModalClose.focus();
+
+                    return;
+                }
+
+                orderClosedModalTriggerElement = document.activeElement;
+                orderClosedModal.hidden = false;
+                orderClosedModalClose.focus();
+            };
+
+            var closeOrderClosedModal = function () {
+                if (!orderClosedModal || orderClosedModal.hidden) {
+                    return;
+                }
+
+                orderClosedModal.hidden = true;
+
+                if (orderClosedModalTriggerElement && typeof orderClosedModalTriggerElement.focus === 'function') {
+                    orderClosedModalTriggerElement.focus();
+                }
+
+                orderClosedModalTriggerElement = null;
+            };
+
+            if (orderClosedModal) {
+                orderClosedModal.addEventListener('click', function (event) {
+                    if (event.target === orderClosedModal) {
+                        closeOrderClosedModal();
+                    }
+                });
+            }
+
+            if (orderClosedModalClose) {
+                orderClosedModalClose.addEventListener('click', closeOrderClosedModal);
+            }
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && orderClosedModal && !orderClosedModal.hidden) {
+                    closeOrderClosedModal();
+                }
+            });
+
             var applyStatus = function (data) {
                 var prevStatus = statusBadge.dataset.status;
                 var prevPayment = paymentBadge.dataset.paymentStatus;
+                var orderActions = document.getElementById('order-actions');
+                var prevSession = orderActions ? orderActions.dataset.sessionStatus : '';
                 var status = data.status;
                 var paymentStatus = data.payment_status;
+                var sessionStatus = data.session_status || '';
 
                 applyBadge(statusBadge, statusLabels[status] || status, statusClasses[status] || 'badge--info');
                 applyBadge(paymentBadge, paymentLabels[paymentStatus] || paymentStatus, paymentClasses[paymentStatus] || 'badge--warn');
@@ -270,6 +326,31 @@
                     }
                 }
 
+                if (prevSession === 'open' && sessionStatus === 'closed') {
+                    var closedModalKey = 'order-closed-modal-shown:' + orderNumber;
+                    var closedModalAlreadyShown = false;
+
+                    try {
+                        closedModalAlreadyShown = window.sessionStorage.getItem(closedModalKey) !== null;
+                    } catch (error) {
+                        closedModalAlreadyShown = false;
+                    }
+
+                    if (!closedModalAlreadyShown) {
+                        openOrderClosedModal();
+
+                        try {
+                            window.sessionStorage.setItem(closedModalKey, '1');
+                        } catch (error) {
+                            // Storage unavailable; the modal is still displayed.
+                        }
+                    }
+                }
+
+                if (orderActions) {
+                    orderActions.dataset.sessionStatus = sessionStatus;
+                }
+
                 var paymentNote = document.getElementById('order-payment-note');
 
                 if (paymentNote) {
@@ -277,8 +358,6 @@
                 }
 
                 renderTimeline(status);
-
-                var orderActions = document.getElementById('order-actions');
 
                 if (orderActions) {
                     while (orderActions.firstChild) {
@@ -502,7 +581,7 @@
                                 </div>
                             @endif
 
-                            <div class="order-actions" id="order-actions">
+                            <div class="order-actions" id="order-actions" data-session-status="{{ $tableSession?->status }}">
                                 @if ($bill)
                                     <a class="btn btn-brand" href="{{ route('bill.show', ['token' => $bill->access_token]) }}">
                                         Lihat Tagihan
@@ -529,6 +608,17 @@
             <h2 id="order-modal-title">Notifikasi Pesanan</h2>
             <p id="order-modal-text"></p>
             <button type="button" id="order-modal-close" class="btn btn-brand order-modal__close">Oke</button>
+        </div>
+    </div>
+
+    <div id="order-closed-modal" class="order-modal" hidden role="dialog" aria-modal="true" aria-labelledby="order-closed-modal-title" aria-describedby="order-closed-modal-text">
+        <div class="order-modal__card">
+            <h2 id="order-closed-modal-title">Terima kasih sudah berkunjung</h2>
+            <p id="order-closed-modal-text">Meja Anda sudah ditutup.</p>
+            <div class="order-modal__actions">
+                <a class="btn btn-brand" href="{{ route('menu') }}">Pesan Lagi</a>
+                <button type="button" id="order-closed-modal-close" class="btn btn-brand order-modal__close">Tutup</button>
+            </div>
         </div>
     </div>
 
