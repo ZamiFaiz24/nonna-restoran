@@ -21,7 +21,7 @@
 
 ## 2. Design Token
 
-Konsep visual: **Modern Trattoria** — kanvas krem hangat, tinta hampir hitam, aksen terracotta, gold, dan basil. Nama brand masih TBD. Implementasi ada di `resources/sass/_tokens.scss` dan `_components.scss`; pratinjau di `/styleguide` (hanya environment `local`).
+Konsep visual: **Modern Trattoria** — kanvas krem hangat, tinta hampir hitam, aksen terracotta, gold, dan basil. Nama brand: **Nonna Trattoria**. Implementasi ada di `resources/sass/_tokens.scss` dan `_components.scss`; pratinjau di `/styleguide` (hanya environment `local`).
 
 ```css
 :root {

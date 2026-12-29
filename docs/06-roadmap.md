@@ -145,6 +145,13 @@
 
 ## 8. M5 — Polish & Review
 
+**Progress**
+- [x] Fase 1: Navigasi & Layout Staff
+- [x] Fase 2: Halaman Baru (Laporan, Riwayat)
+- [x] Fase 3: Commit & Push (sudah dilakukan)
+- [x] Fase 4: Testing & Review (sudah selesai, 98 test hijau)
+- [ ] Fase 5: Keputusan Fase 2 (Payment Gateway)
+
 **Scope**
 - Audit responsif (360, 390, 768, 1024, 1440).
 - Audit aksesibilitas (label, kontras, keyboard, fokus).
@@ -197,3 +204,22 @@ Sebuah item dianggap selesai jika:
 | Polling tidak stabil | Server lambat / query berat | Query ringan + index + interval 5 detik |
 | Data uang salah | Perhitungan di banyak tempat | Satu `OrderCalculator`, unit test |
 | Scope creep | Ide fitur baru saat coding | Catat ke backlog, jangan dikerjakan |
+
+## 12. M6 — Billing Meja & Payment Gateway
+
+**Scope**
+- Sesi meja, tagihan per meja, pembayaran split, aturan order siap, modal notifikasi, Midtrans QRIS sandbox dengan webhook.
+
+**Deliverables**
+- Services `BillService`, `TableSessionService`, `PaymentGateway` (Midtrans, rencana).
+- `Public\BillController`; view `kasir/bills`, `pages/bill`, modal `order-status`; feature test billing dan webhook.
+
+**Exit criteria**
+- [x] Pesanan beberapa kali dalam satu sesi tergabung dalam satu tagihan
+- [x] Pembayaran split tunai/kartu/QRIS dengan kembalian hanya untuk tunai
+- [x] Pembayaran ditolak sebelum semua order ready
+- [x] Meja hanya bisa ditutup setelah tagihan lunas
+- [ ] Pembayaran QRIS Midtrans sandbox tercatat via webhook
+- [ ] Webhook menolak signature tidak valid
+
+**Dependensi:** M3 (pola controller), M4 (booking), M5 (panel staf).

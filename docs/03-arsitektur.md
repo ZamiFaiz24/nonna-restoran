@@ -200,7 +200,7 @@ Tidak butuh queue worker atau cron untuk MVP (semua sinkron).
 | ID | Keputusan | Alternatif yang ditolak | Alasan |
 | --- | --- | --- | --- |
 | ADR-01 | Panel back-office manual (Blade + controller) | Panel admin pihak ketiga, Nova | Kontrol penuh UI & otorisasi, tanpa dependensi panel tambahan, konsisten dengan Bootstrap publik |
-| ADR-02 | Role sebagai enum kolom `users.role` | `spatie/laravel-permission` | 4 role statis, tidak butuh permission dinamis |
+| ADR-02 | Role sebagai enum kolom `users.role` | — | 4 role statis (admin/kasir/kitchen), tidak butuh paket permission tambahan |
 | ADR-03 | Nominal integer rupiah | decimal/float | Menghindari galat pembulatan |
 | ADR-04 | Polling 5 detik | WebSocket/Reverb, SSE | Sederhana, cukup untuk 1 outlet; mudah di-upgrade |
 | ADR-05 | Cart di session | Cart di database | Tidak perlu login; data sementara |

@@ -2,10 +2,10 @@
 
 | Field | Nilai |
 | --- | --- |
-| Versi | 0.1 (Draft) |
-| Tanggal | 2026-11-26 |
+| Versi | 0.2 (Draft) |
+| Tanggal | 2026-12-29 |
 | Pemilik | Pemilik project |
-| Status | Review |
+| Status | Approved |
 | Platform | Web (mobile-first), panel admin desktop-first |
 
 ## 1. Ringkasan
@@ -14,7 +14,7 @@ Nonna Trattoria adalah aplikasi web untuk restoran dine-in. Tamu memindai QR di 
 
 Project ini dibuat sebagai **portfolio / demo produk** yang terasa seperti aplikasi nyata: alur lengkap, data contoh, tampilan rapi, dan bisa dijalankan lokal.
 
-Catatan: nama brand final adalah **Nonna Trattoria**. Placeholder "Restoran" pada dokumen lama tidak lagi dipakai di UI. Status implementasi saat ini: M1-M4 selesai; M5 berikutnya.
+Konsep: trattoria Italia modern, mid-range. Harga antara Rp 45.000–145.000 per item.
 
 ### 1.1 Konteks Produk
 
@@ -51,7 +51,7 @@ Aplikasi ini menjawab itu dengan self-order lewat QR per meja, satu sumber data 
 ### Non-Tujuan (MVP)
 
 - Delivery / pickup / kurir.
-- Pembayaran online (payment gateway) — disiapkan secara struktur, belum diaktifkan.
+- **Pembayaran online (payment gateway)** — direncanakan Fase 2 (M6), bukan MVP.
 - Akun & riwayat pesanan customer.
 - Multi-outlet / multi-tenant.
 - Program loyalitas, voucher, dan promo.
@@ -60,7 +60,7 @@ Aplikasi ini menjawab itu dengan self-order lewat QR per meja, satu sumber data 
 ## 4. Persona
 
 | Persona | Deskripsi | Kebutuhan utama | Frekuensi pakai |
-| --- | --- | --- | --- |
+|---------|-----------|-----------------|-----------------|
 | **Tamu (Customer)** | Pengunjung yang duduk di meja, memesan dari HP | Menu jelas, cepat, tidak perlu daftar akun, tahu status pesanan | 1–2× per kunjungan |
 | **Kasir** | Staf depan yang menerima pesanan & pembayaran | Daftar pesanan real-time, konfirmasi cepat, tandai lunas, kelola booking | Sepanjang jam buka |
 | **Kitchen** | Staf dapur | Antrean pesanan yang mudah dibaca dari layar, tandai siap | Sepanjang jam buka |
@@ -83,34 +83,34 @@ Format acceptance criteria: **Given** kondisi, **When** aksi, **Then** hasil.
 ### 6.1 Tamu (Customer)
 
 | ID | User story | Acceptance criteria |
-| --- | --- | --- |
+|----|------------|---------------------|
 | US-01 | Sebagai tamu, saya scan QR di meja dan langsung melihat menu | **Given** QR valid untuk meja 5, **When** dibuka, **Then** sesi meja 5 aktif dan halaman menu tampil dengan label "Meja 5" |
 | US-02 | Sebagai tamu, saya bisa melihat menu per kategori | **Given** ada 3 kategori aktif, **When** membuka menu, **Then** kategori tampil sebagai chip/tab dan item terfilter sesuai kategori |
 | US-03 | Sebagai tamu, saya bisa menambah menu ke cart | **Given** menu tersedia, **When** menekan "Tambah", **Then** cart bertambah 1 dan total diperbarui tanpa reload |
 | US-04 | Sebagai tamu, saya bisa mengubah jumlah dan menghapus item | **Given** cart berisi 2 item, **When** menekan +/− atau hapus, **Then** jumlah dan total berubah; cart kosong menampilkan empty state |
 | US-05 | Sebagai tamu, saya bisa checkout tanpa akun | **Given** cart tidak kosong, **When** mengisi nama (opsional) dan menekan "Kirim Pesanan", **Then** pesanan dibuat dengan nomor unik dan status `pending` |
-| US-06 | Sebagai tamu, saya melihat rincian biaya sebelum memesan | **Given** subtotal Rp100.000, **When** melihat ringkasan, **Then** tampil pajak 10% (Rp10.000), service 5% (Rp5.000), total Rp115.000 |
+| US-06 | Sebagai tamu, saya bisa melihat rincian biaya sebelum memesan | **Given** subtotal Rp100.000, **When** melihat ringkasan, **Then** tampil pajak 10% (Rp10.000), service 5% (Rp5.000), total Rp115.000 |
 | US-07 | Sebagai tamu, saya bisa memantau status pesanan | **Given** pesanan `pending`, **When** kasir mengubah status, **Then** halaman status ikut berubah dalam ≤ 10 detik tanpa reload manual |
 | US-08 | Sebagai tamu, saya bisa mengajukan booking meja | **Given** form booking, **When** mengisi nama, telepon, tanggal, jam, jumlah orang, **Then** booking tersimpan `pending` dan mendapat kode booking |
 | US-09 | Sebagai tamu, saya bisa melihat status booking | **Given** kode booking, **When** dibuka, **Then** status (`pending`/`confirmed`/`cancelled`) tampil |
-| US-10 | Sebagai tamu, saya bisa menandai pesanan tambahan di sesi yang sama | **Given** sesi meja aktif dan sudah ada 1 pesanan, **When** memesan lagi, **Then** pesanan baru tercatat terpisah dengan nomor baru |
+| US-10 | Sebagai tamu, saya bisa menambahkan pesanan tambahan di sesi yang sama | **Given** sesi meja aktif dan sudah ada 1 pesanan, **When** memesan lagi, **Then** pesanan baru tercatat terpisah dengan nomor baru |
 
 ### 6.2 Kasir
 
 | ID | User story | Acceptance criteria |
-| --- | --- | --- |
-| US-11 | Sebagai kasir, saya melihat pesanan baru masuk | **Given** ada pesanan `pending`, **When** membuka panel kasir, **Then** pesanan muncul paling atas dengan meja, waktu, dan total |
-| US-12 | Sebagai kasir, saya mengonfirmasi pesanan | **Given** pesanan `pending`, **When** menekan "Konfirmasi", **Then** status menjadi `confirmed` dan muncul di antrean dapur |
+|----|------------|---------------------|
+| US-11 | Sebagai kasir, saya melihat pesanan baru masuk | **Given** pesanan `pending`, **When** membuka panel kasir, **Then** pesanan muncul paling atas dengan meja, nama, dan total |
+| US-12 | Sebagai kasir, saya mengonfirmasi pesanan | **Given** pesanan `pending`, **When** menekan "Konfirmasi", **Then** status `confirmed` dan muncul di antrean dapur |
 | US-13 | Sebagai kasir, saya mencatat pembayaran | **Given** pesanan `confirmed`, **When** memilih metode (tunai/kartu/QRIS) dan menekan "Tandai Lunas", **Then** `payment_status = paid`, `paid_at` terisi, dan tercatat di tabel pembayaran |
 | US-14 | Sebagai kasir, saya membatalkan pesanan | **Given** pesanan belum `completed`, **When** menekan "Batalkan" dan mengisi alasan, **Then** status `cancelled` dan alasan tersimpan |
-| US-15 | Sebagai kasir, saya menyelesaikan pesanan | **Given** pesanan `ready` dan lunas, **When** menekan "Selesai", **Then** status `completed` dan meja kembali `available` |
+| US-15 | Sebagai kasir, saya menyelesaikan pesanan | **Given** pesanan `ready` dan lunas, **When** menekan "Selesaikan", **Then** status `completed` dan meja kembali `available` |
 | US-16 | Sebagai kasir, saya menyetujui booking | **Given** booking `pending`, **When** menekan "Approve", **Then** status `confirmed` dan meja (opsional) ter-assign |
 
 ### 6.3 Kitchen
 
 | ID | User story | Acceptance criteria |
-| --- | --- | --- |
-| US-17 | Sebagai kitchen, saya melihat antrean pesanan | **Given** ada pesanan `confirmed`, **When** membuka layar dapur, **Then** pesanan tampil dengan item, jumlah, catatan, dan meja |
+|----|------------|---------------------|
+| US-17 | Sebagai kitchen, saya melihat antrean pesanan | **Given** ada pesanan `confirmed`, **When** membuka layar dapur, **Then** pesanan muncul dengan item, jumlah, catatan, dan meja |
 | US-18 | Sebagai kitchen, saya menandai pesanan mulai diproses | **Given** pesanan `confirmed`, **When** menekan "Mulai", **Then** status `preparing` |
 | US-19 | Sebagai kitchen, saya menandai item siap | **Given** item `pending`, **When** menekan "Siap", **Then** item `ready`; jika semua item siap, pesanan `ready` |
 | US-20 | Sebagai kitchen, antrean ter-update otomatis | **Given** layar dapur terbuka, **When** kasir mengonfirmasi pesanan baru, **Then** pesanan muncul ≤ 10 detik tanpa reload manual |
@@ -118,7 +118,7 @@ Format acceptance criteria: **Given** kondisi, **When** aksi, **Then** hasil.
 ### 6.4 Admin
 
 | ID | User story | Acceptance criteria |
-| --- | --- | --- |
+|----|------------|---------------------|
 | US-21 | Sebagai admin, saya mengelola kategori | **Given** panel admin, **When** tambah/ubah/hapus kategori, **Then** perubahan langsung terlihat di menu publik |
 | US-22 | Sebagai admin, saya mengelola menu & gambar | **Given** form menu, **When** mengisi nama, harga, kategori, gambar, ketersediaan, **Then** data tersimpan dan tampil di menu publik |
 | US-23 | Sebagai admin, saya menonaktifkan menu habis | **Given** menu aktif, **When** menonaktifkan ketersediaan, **Then** menu tampil "Habis" dan tidak bisa ditambahkan ke cart |
@@ -129,7 +129,7 @@ Format acceptance criteria: **Given** kondisi, **When** aksi, **Then** hasil.
 ## 7. Functional Requirements (MoSCoW)
 
 | ID | Requirement | Prioritas | Terkait |
-| --- | --- | --- | --- |
+|----|-------------|-----------|---------|
 | FR-01 | Sesi meja via token QR unik | Must | US-01, US-10 |
 | FR-02 | Katalog menu dari database (kategori, harga, gambar, ketersediaan) | Must | US-02, US-23 |
 | FR-03 | Cart berbasis session | Must | US-03, US-04 |
@@ -138,7 +138,7 @@ Format acceptance criteria: **Given** kondisi, **When** aksi, **Then** hasil.
 | FR-06 | Nomor pesanan unik & halaman status | Must | US-05, US-07 |
 | FR-07 | Siklus status pesanan + audit (siapa, kapan) | Must | US-12, US-14, US-15 |
 | FR-08 | Pencatatan pembayaran terpisah dari status pesanan | Must | US-13 |
-| FR-09 | Kitchen display dengan polling | Must | US-17–US-20 |
+| FR-09 | S Kitchen display dengan polling | Must | US-17–US-20 |
 | FR-10 | Booking meja: form, approve, tolak | Must | US-08, US-09, US-16 |
 | FR-11 | Admin CRUD kategori, menu, meja+QR, user | Must | US-21–US-25 |
 | FR-12 | Dashboard ringkasan harian | Must | US-26 |
@@ -156,7 +156,7 @@ Format acceptance criteria: **Given** kondisi, **When** aksi, **Then** hasil.
 ## 8. Aturan Bisnis
 
 | ID | Aturan |
-| --- | --- |
+|----|--------|
 | BR-01 | Satu QR = satu meja. Token QR tidak menebak nomor meja (pakai UUID). |
 | BR-02 | Satu sesi meja boleh membuat banyak pesanan; tiap pesanan punya nomor sendiri. |
 | BR-03 | Pajak = 10% × subtotal, service = 5% × subtotal, dibulatkan ke rupiah terdekat. Total = subtotal + pajak + service. |
@@ -173,7 +173,7 @@ Format acceptance criteria: **Given** kondisi, **When** aksi, **Then** hasil.
 ## 9. Non-Functional Requirements
 
 | Aspek | Target |
-| --- | --- |
+|-------|--------|
 | Responsif | 360px–1440px, tanpa horizontal scroll; target utama 390×844 |
 | Performa | LCP < 2,5 detik di 4G lambat; halaman menu < 300 KB gambar awal (lazy load sisanya) |
 | Aksesibilitas | Kontras AA, target sentuh ≥ 44px, navigasi keyboard di form, label input eksplisit |
@@ -185,7 +185,7 @@ Format acceptance criteria: **Given** kondisi, **When** aksi, **Then** hasil.
 ## 10. Metrik Sukses (Demo)
 
 | Metrik | Target |
-| --- | --- |
+|--------|--------|
 | Waktu menyelesaikan pesanan (scan → kirim) | ≤ 3 menit |
 | Jumlah langkah dari menu ke checkout | ≤ 4 tap |
 | Lighthouse mobile (Performance/Accessibility/Best Practices) | ≥ 90 |
@@ -203,7 +203,7 @@ Format acceptance criteria: **Given** kondisi, **When** aksi, **Then** hasil.
 ## 12. Risiko
 
 | Risiko | Dampak | Mitigasi |
-| --- | --- | --- |
+|--------|--------|----------|
 | Redesign semua halaman memakan waktu | MVP mundur | Kerjakan design system dulu, lalu halaman per halaman; company pages boleh menyusul |
 | Polling membebani server | Status lambat/berat | Interval 5–10 detik, query ringan, batasi payload JSON |
 | Scope melebar ke delivery/gateway | MVP tidak selesai | Semua di luar MVP masuk backlog Fase 2/3 |
@@ -213,9 +213,9 @@ Format acceptance criteria: **Given** kondisi, **When** aksi, **Then** hasil.
 ## 13. Open Questions
 
 | # | Pertanyaan | Dampak | Target keputusan |
-| --- | --- | --- | --- |
-| OQ-01 | Payment gateway: Midtrans atau Xendit? | Fase 2 | Setelah MVP direview |
-| OQ-02 | Nama brand final | UI & domain | Selesai - Nonna Trattoria |
+|---|------------|--------|----------------|
+| OQ-01 | Payment gateway: Midtrans atau Xendit? | Fase 2 | Midtrans dipilih (sandbox) |
+| OQ-02 | Nama brand final | UI & domain | **Selesai — Nonna Trattoria** |
 | OQ-03 | Perlu cetak struk fisik? | FR-15 | M3 |
 | OQ-04 | Target deploy (shared hosting / VPS / hanya lokal)? | Infrastruktur | Sebelum M5 |
 | OQ-05 | Update status: polling atau SSE/Reverb? | Arsitektur | M3 (default: polling) |
@@ -224,7 +224,7 @@ Format acceptance criteria: **Given** kondisi, **When** aksi, **Then** hasil.
 ## 14. Glosarium
 
 | Istilah | Arti |
-| --- | --- |
+|---------|------|
 | Sesi meja | Konteks meja yang aktif di browser tamu setelah scan QR |
 | Pesanan / order | Satu transaksi berisi satu atau lebih item |
 | Item | Satu baris menu dalam pesanan (snapshot harga) |
