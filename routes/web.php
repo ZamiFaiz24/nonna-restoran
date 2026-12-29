@@ -132,6 +132,13 @@ Route::get('/t/{token}', function (string $token) {
         ->with('bill')
         ->first();
 
+    $previousTableId = session('table_id');
+
+    if ($previousTableId !== null && (int) $previousTableId !== (int) $table->id) {
+        session()->forget('cart.' . $previousTableId);
+        session()->forget('cart_session_id');
+    }
+
     session(['table_id' => $table->id]);
 
     if ($tableSession?->bill !== null) {

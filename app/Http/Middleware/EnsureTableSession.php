@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\RestaurantTable;
+use App\Models\TableSession;
 use App\Services\TableSessionService;
 use Closure;
 use Illuminate\Http\Request;
@@ -36,7 +37,29 @@ class EnsureTableSession
                 ->with('error', 'Scan QR di meja untuk memesan');
         }
 
+        $closedSessionId = $request->session()->get('cart_session_id');
+
+        if ($closedSessionId !== null) {
+            $closedSession = TableSession::query()->find($closedSessionId);
+
+            if ($closedSession !== null && $closedSession->closed_at !== null) {
+                $request->session()->forget(['table_id', 'cart.' . $tableId, 'cart_session_id']);
+
+                return redirect()
+                    ->route('menu')
+                    ->with('error', 'Meja sudah ditutup. Scan QR meja untuk memesan lagi.');
+            }
+        }
+
         $tableSession = $this->tableSessions->activeForTable($table);
+
+        if ($tableSession !== null
+            && $tableSession->isOpen()
+            && $request->session()->get('cart_session_id') !== $tableSession->id) {
+            $request->session()->forget('cart.' . $tableId);
+            $request->session()->put('cart_session_id', $tableSession->id);
+        }
+
         $bill = $tableSession?->bill;
 
         if ($bill !== null && in_array($bill->status, ['requested', 'paid'], true)) {
