@@ -53,6 +53,14 @@
         .bill-payments li{display:flex;justify-content:space-between;gap:1rem;font-size:.86rem}
         .bill-payments small{color:#78716C}
         .bill-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.25rem}
+        .order-modal{position:fixed;inset:0;z-index:1090;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(28,25,23,.45)}
+        .order-modal[hidden]{display:none}
+        .order-modal__card{width:min(100%,24rem);padding:1.25rem;border:1px solid var(--line);border-radius:.9rem;background:var(--surface);color:var(--ink);text-align:center}
+        .order-modal__card h2{margin:0 0 .5rem;font-size:1.1rem;color:var(--ink)}
+        .order-modal__card p{margin:0 0 1rem;color:var(--ink)}
+        .order-modal__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}
+        .order-modal__close{min-width:6rem;background:var(--brand);border-color:var(--brand);color:var(--surface)}
+        .order-modal__close:hover,.order-modal__close:active{background:var(--brand-hover);border-color:var(--brand-hover)}
     </style>
 @endpush
 
@@ -61,8 +69,13 @@
         (function () {
             var statusUrl = @json(route('bill.status', ['token' => $bill->access_token]));
             var initialStatus = @json($bill->status);
+            var billToken = @json($bill->access_token);
             var billBadge = document.getElementById('bill-status-badge');
             var sessionBadge = document.getElementById('bill-session-badge');
+            var billPaidModal = document.getElementById('bill-paid-modal');
+            var billPaidModalClose = document.getElementById('bill-paid-modal-close');
+            var billClosedModal = document.getElementById('bill-closed-modal');
+            var billClosedModalClose = document.getElementById('bill-closed-modal-close');
 
             var billLabels = {
                 requested: 'Menunggu Pembayaran',
@@ -93,6 +106,113 @@
                 }
             };
 
+            var billPaidModalTriggerElement = null;
+            var pendingReload = false;
+
+            var openBillPaidModal = function () {
+                if (!billPaidModal || !billPaidModalClose) {
+                    return;
+                }
+
+                if (!billPaidModal.hidden) {
+                    billPaidModalClose.focus();
+
+                    return;
+                }
+
+                billPaidModalTriggerElement = document.activeElement;
+                billPaidModal.hidden = false;
+                billPaidModalClose.focus();
+            };
+
+            var closeBillPaidModal = function () {
+                if (!billPaidModal || billPaidModal.hidden) {
+                    return;
+                }
+
+                billPaidModal.hidden = true;
+
+                if (billPaidModalTriggerElement && typeof billPaidModalTriggerElement.focus === 'function') {
+                    billPaidModalTriggerElement.focus();
+                }
+
+                billPaidModalTriggerElement = null;
+
+                if (pendingReload) {
+                    window.location.reload();
+                }
+            };
+
+            if (billPaidModal) {
+                billPaidModal.addEventListener('click', function (event) {
+                    if (event.target === billPaidModal) {
+                        closeBillPaidModal();
+                    }
+                });
+            }
+
+            if (billPaidModalClose) {
+                billPaidModalClose.addEventListener('click', closeBillPaidModal);
+            }
+
+            var billClosedModalTriggerElement = null;
+
+            var openBillClosedModal = function () {
+                if (!billClosedModal || !billClosedModalClose) {
+                    return;
+                }
+
+                if (!billClosedModal.hidden) {
+                    billClosedModalClose.focus();
+
+                    return;
+                }
+
+                billClosedModalTriggerElement = document.activeElement;
+                billClosedModal.hidden = false;
+                billClosedModalClose.focus();
+            };
+
+            var closeBillClosedModal = function () {
+                if (!billClosedModal || billClosedModal.hidden) {
+                    return;
+                }
+
+                billClosedModal.hidden = true;
+
+                if (billClosedModalTriggerElement && typeof billClosedModalTriggerElement.focus === 'function') {
+                    billClosedModalTriggerElement.focus();
+                }
+
+                billClosedModalTriggerElement = null;
+            };
+
+            if (billClosedModal) {
+                billClosedModal.addEventListener('click', function (event) {
+                    if (event.target === billClosedModal) {
+                        closeBillClosedModal();
+                    }
+                });
+            }
+
+            if (billClosedModalClose) {
+                billClosedModalClose.addEventListener('click', closeBillClosedModal);
+            }
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key !== 'Escape') {
+                    return;
+                }
+
+                if (billPaidModal && !billPaidModal.hidden) {
+                    closeBillPaidModal();
+                }
+
+                if (billClosedModal && !billClosedModal.hidden) {
+                    closeBillClosedModal();
+                }
+            });
+
             var poll = function () {
                 fetch(statusUrl, {
                     headers: {
@@ -109,6 +229,9 @@
                         return response.json();
                     })
                     .then(function (data) {
+                        var prevBillStatus = billBadge ? billBadge.dataset.billStatus : '';
+                        var prevSessionStatus = sessionBadge ? sessionBadge.dataset.sessionStatus : '';
+
                         setBadge(billBadge, billLabels[data.bill_status] || data.bill_status, billClasses[data.bill_status]);
                         setBadge(
                             sessionBadge,
@@ -116,8 +239,62 @@
                             data.session_status === 'closed' ? 'bill-badge--muted' : 'bill-badge--info'
                         );
 
+                        if (billBadge) {
+                            billBadge.dataset.billStatus = data.bill_status;
+                        }
+
+                        if (sessionBadge) {
+                            sessionBadge.dataset.sessionStatus = data.session_status || '';
+                        }
+
+                        if (data.bill_status === 'paid' && prevBillStatus !== 'paid') {
+                            var paidModalKey = 'bill-paid-modal-shown:' + billToken;
+                            var paidModalAlreadyShown = false;
+
+                            try {
+                                paidModalAlreadyShown = window.sessionStorage.getItem(paidModalKey) !== null;
+                            } catch (error) {
+                                paidModalAlreadyShown = false;
+                            }
+
+                            if (!paidModalAlreadyShown) {
+                                openBillPaidModal();
+
+                                try {
+                                    window.sessionStorage.setItem(paidModalKey, '1');
+                                } catch (error) {
+                                    // Storage unavailable; the modal is still displayed.
+                                }
+                            }
+                        }
+
+                        if (prevSessionStatus === 'open' && data.session_status === 'closed') {
+                            var closedModalKey = 'bill-closed-modal-shown:' + billToken;
+                            var closedModalAlreadyShown = false;
+
+                            try {
+                                closedModalAlreadyShown = window.sessionStorage.getItem(closedModalKey) !== null;
+                            } catch (error) {
+                                closedModalAlreadyShown = false;
+                            }
+
+                            if (!closedModalAlreadyShown) {
+                                openBillClosedModal();
+
+                                try {
+                                    window.sessionStorage.setItem(closedModalKey, '1');
+                                } catch (error) {
+                                    // Storage unavailable; the modal is still displayed.
+                                }
+                            }
+                        }
+
                         if (data.bill_status !== initialStatus) {
-                            window.location.reload();
+                            if (billPaidModal && !billPaidModal.hidden) {
+                                pendingReload = true;
+                            } else {
+                                window.location.reload();
+                            }
                         }
                     })
                     .catch(function () {
@@ -153,12 +330,10 @@
                     </div>
 
                     <div class="bill-badges">
-                        <span id="bill-status-badge" class="bill-badge {{ $billStatusClass }}">
-                            {{ $billStatusLabel }}
-                        </span>
-                        <span id="bill-session-badge" class="bill-badge {{ $sessionStatusClass }}">
-                            {{ $sessionStatusLabel }}
-                        </span>
+                        <span id="bill-status-badge" class="bill-badge {{ $billStatusClass }}"
+                            data-bill-status="{{ $bill->status }}">{{ $billStatusLabel }}</span>
+                        <span id="bill-session-badge" class="bill-badge {{ $sessionStatusClass }}"
+                            data-session-status="{{ $session?->status }}">{{ $sessionStatusLabel }}</span>
                     </div>
                 </div>
 
@@ -271,6 +446,27 @@
             </div>
         </section>
     </main>
+
+    <div id="bill-paid-modal" class="order-modal" hidden role="dialog" aria-modal="true" aria-labelledby="bill-paid-modal-title" aria-describedby="bill-paid-modal-text">
+        <div class="order-modal__card">
+            <h2 id="bill-paid-modal-title">Terima kasih</h2>
+            <p id="bill-paid-modal-text">Pembayaran diterima, terima kasih.</p>
+            <div class="order-modal__actions">
+                <button type="button" id="bill-paid-modal-close" class="btn btn-brand order-modal__close">Oke</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="bill-closed-modal" class="order-modal" hidden role="dialog" aria-modal="true" aria-labelledby="bill-closed-modal-title" aria-describedby="bill-closed-modal-text">
+        <div class="order-modal__card">
+            <h2 id="bill-closed-modal-title">Terima kasih sudah berkunjung</h2>
+            <p id="bill-closed-modal-text">Meja Anda sudah ditutup.</p>
+            <div class="order-modal__actions">
+                <a class="btn btn-brand" href="{{ route('menu') }}">Pesan Lagi</a>
+                <button type="button" id="bill-closed-modal-close" class="btn btn-brand order-modal__close">Tutup</button>
+            </div>
+        </div>
+    </div>
 
     @include('partials.site-footer')
 @endsection
