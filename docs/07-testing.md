@@ -134,7 +134,19 @@
 | FT-42 | Guest buka `/kasir` | redirect login |
 | FT-43 | User `is_active=false` login | Ditolak |
 
-Catatan cakupan M4: role-based navigation, `/admin/laporan`, `/kasir/pembayaran`, dan `/kitchen/riwayat` sudah diimplementasikan; test otomatis khusus untuk halaman-halaman tersebut belum ditambahkan.
+### 5.9 Halaman Baru (M5 Fase 2)
+
+| ID | Skenario | Ekspektasi |
+|----|----------|------------|
+| FT-44 | Admin buka `/admin/laporan` | 200, tampilkan statistik |
+| FT-45 | Kasir buka `/admin/laporan` | 403 |
+| FT-46 | Kasir buka `/kasir/pembayaran` | 200, tampilkan daftar pembayaran |
+| FT-47 | Kitchen buka `/kasir/pembayaran` | 403 |
+| FT-48 | Kitchen buka `/kitchen/riwayat` | 200, tampilkan pesanan selesai |
+| FT-49 | Admin buka `/kitchen/riwayat` | 200 |
+| FT-50 | Guest diakses ke halaman baru | Redirect ke `/login` |
+
+Catatan di dokumentasi: test untuk halaman baru (`/admin/laporan`, `/kasir/pembayaran`, `/kitchen/riwayat`) **sudah ditambahkan** di M5 Fase 4.
 
 ## 6. Factory & Seeder Test
 
