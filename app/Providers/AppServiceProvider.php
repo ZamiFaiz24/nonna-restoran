@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Models\RestaurantTable;
 use App\Models\TableSession;
+use App\Services\MidtransGateway;
+use App\Services\PaymentGateway;
 use App\Services\TableSessionService;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -15,7 +17,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(PaymentGateway::class, fn (): PaymentGateway => new MidtransGateway);
     }
 
     /**

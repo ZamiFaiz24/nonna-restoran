@@ -21,6 +21,7 @@ use App\Http\Controllers\Public\BookingController;
 use App\Http\Controllers\Public\BookingStatusController;
 use App\Http\Controllers\Public\CartController;
 use App\Http\Controllers\Public\CheckoutController;
+use App\Http\Controllers\Public\MidtransWebhookController;
 use App\Http\Controllers\Public\OrderStatusController;
 use App\Http\Middleware\EnsureAdminRole;
 use App\Http\Middleware\EnsureKasirRole;
@@ -186,6 +187,13 @@ Route::post('/order/{number}/bill', [PublicBillController::class, 'request'])
 Route::get('/bill/{token}', [PublicBillController::class, 'show'])->name('bill.show');
 
 Route::get('/bill/{token}/status', [PublicBillController::class, 'status'])->name('bill.status');
+
+Route::post('/bill/{token}/pay', [PublicBillController::class, 'pay'])
+    ->middleware('throttle:10,1')
+    ->name('bill.pay');
+
+Route::post('/webhooks/midtrans', [MidtransWebhookController::class, 'handle'])
+    ->name('webhooks.midtrans');
 
 Route::get('/status', fn () => view('pages.status', ['order' => DemoOrder::get()]))->name('status');
 Route::get('/booking', [BookingController::class, 'create'])->name('booking');

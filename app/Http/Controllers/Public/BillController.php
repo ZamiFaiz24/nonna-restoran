@@ -2,15 +2,18 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Exceptions\GatewayRecoveryException;
 use App\Http\Controllers\Controller;
 use App\Models\Bill;
 use App\Models\Order;
 use App\Services\BillService;
+use App\Services\PaymentGateway;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use RuntimeException;
+use Throwable;
 
 class BillController extends Controller
 {
@@ -84,6 +87,40 @@ class BillController extends Controller
             'orders_count' => $bill->orders->count(),
             'total' => (int) $bill->total,
             'paid_total' => (int) $bill->payments->where('status', 'paid')->sum('amount'),
+        ]);
+    }
+
+    /**
+     * Mulai pembayaran online untuk seluruh tagihan meja.
+     */
+    public function pay(string $token, BillService $bills, PaymentGateway $gateway): JsonResponse
+    {
+        $bill = Bill::query()
+            ->where('access_token', $token)
+            ->firstOrFail();
+
+        try {
+            $result = $bills->startGatewayPayment($bill, $gateway);
+        } catch (GatewayRecoveryException $exception) {
+            return response()->json([
+                'message' => $exception->getMessage(),
+            ], 503);
+        } catch (RuntimeException $exception) {
+            return response()->json([
+                'message' => $exception->getMessage(),
+            ], 422);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return response()->json([
+                'message' => 'Gagal membuat transaksi pembayaran online.',
+            ], 502);
+        }
+
+        return response()->json([
+            'transaction_id' => $result['transaction_id'],
+            'qr_image' => $result['qr_image'],
+            'payment_url' => $result['payment_url'],
         ]);
     }
 }

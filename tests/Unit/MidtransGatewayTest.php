@@ -23,7 +23,7 @@ class MidtransGatewayTest extends TestCase
         $orderId = 'ORD-261212-001';
         $statusCode = '200';
         $grossAmount = '115000';
-        $signature = hash('sha256', $orderId . $statusCode . $grossAmount . self::SERVER_KEY);
+        $signature = hash('sha512', $orderId.$statusCode.$grossAmount.self::SERVER_KEY);
 
         $notification = [
             'order_id' => $orderId,
@@ -37,11 +37,31 @@ class MidtransGatewayTest extends TestCase
 
     public function test_verify_signature_returns_false_for_invalid_signature(): void
     {
+        $orderId = 'ORD-261212-001';
+        $statusCode = '200';
+        $grossAmount = '115000';
+
         $notification = [
-            'order_id' => 'ORD-261212-001',
-            'status_code' => '200',
-            'gross_amount' => '115000',
-            'signature_key' => hash('sha256', 'ORD-261212-001200115000wrong-server-key'),
+            'order_id' => $orderId,
+            'status_code' => $statusCode,
+            'gross_amount' => $grossAmount,
+            'signature_key' => hash('sha512', $orderId.$statusCode.$grossAmount.'wrong-server-key'),
+        ];
+
+        $this->assertFalse($this->gateway->verifySignature($notification));
+    }
+
+    public function test_verify_signature_rejects_sha256_signature(): void
+    {
+        $orderId = 'ORD-261212-001';
+        $statusCode = '200';
+        $grossAmount = '115000';
+
+        $notification = [
+            'order_id' => $orderId,
+            'status_code' => $statusCode,
+            'gross_amount' => $grossAmount,
+            'signature_key' => hash('sha256', $orderId.$statusCode.$grossAmount.self::SERVER_KEY),
         ];
 
         $this->assertFalse($this->gateway->verifySignature($notification));
@@ -60,7 +80,7 @@ class MidtransGatewayTest extends TestCase
         $this->assertFalse($this->gateway->verifySignature([
             'order_id' => 'ORD-261212-001',
             'status_code' => '200',
-            'signature_key' => str_repeat('a', 64),
+            'signature_key' => str_repeat('a', 128),
         ]));
 
         $this->assertFalse($this->gateway->verifySignature([

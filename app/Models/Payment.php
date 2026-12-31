@@ -19,6 +19,11 @@ class Payment extends Model
         'change_amount',
         'status',
         'reference',
+        'gateway_transaction_id',
+        'gateway_qr_url',
+        'gateway_charge_token',
+        'gateway_charge_lease_until',
+        'overpayment_detected_at',
         'received_by',
         'paid_at',
     ];
@@ -27,6 +32,8 @@ class Payment extends Model
         'amount' => 'integer',
         'tendered_amount' => 'integer',
         'change_amount' => 'integer',
+        'gateway_charge_lease_until' => 'datetime',
+        'overpayment_detected_at' => 'datetime',
         'paid_at' => 'datetime',
     ];
 
